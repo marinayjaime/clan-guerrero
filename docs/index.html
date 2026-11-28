@@ -108,7 +108,17 @@ button, input { font: inherit; color: inherit; }
 .lema { color: var(--banda-tinta); font-size: 0.95rem; margin-top: 6px; }
 .cierre { text-align: left; }
 .cierre__cuando { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--banda-suave); }
-.cierre__falta { font: 800 clamp(1.7rem, 6vw, 2.3rem)/1.1 var(--display); font-variant-numeric: tabular-nums; color: var(--oro); }
+.cierre__falta { font: 800 clamp(1.7rem, 6vw, 2.3rem)/1.1 var(--display); color: var(--oro); }
+/* Cuenta atrás al estilo del reloj de iOS: cifras grandes y finas en la tipografía del sistema. */
+.reloj {
+  display: flex; align-items: flex-start; gap: 0.08em; margin-top: 2px; color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: clamp(4rem, 21vw, 6rem); line-height: 1;
+}
+.reloj__grupo { display: flex; flex-direction: column; align-items: center; }
+.reloj b { font-weight: 200; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.reloj small { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.02em; color: var(--banda-suave); margin-top: 6px; }
+.reloj__sep { font-weight: 200; transform: translateY(-0.07em); }
 
 /* ---------- Estructura ---------- */
 .cuerpo { display: flex; flex-direction: column; gap: 24px; padding-block: 24px 40px; }
@@ -250,7 +260,12 @@ h2 { font: 800 1.45rem/1.1 var(--display); letter-spacing: -0.01em; text-wrap: b
   <div class="ancho cabecera__in">
     <div class="cierre">
       <p class="cierre__cuando" id="ganador-cuando">El ganador se sabrá el domingo sobre las 22:00</p>
-      <p class="cierre__falta" id="ganador-falta" role="timer" aria-label="Cuenta atrás hasta conocer al ganador">&nbsp;</p>    </div>
+      <div class="reloj" id="ganador-reloj" role="timer" aria-label="Cuenta atrás hasta conocer al ganador">
+        <span class="reloj__grupo"><b id="reloj-h">--</b><small>horas</small></span>
+        <span class="reloj__sep" aria-hidden="true">:</span>
+        <span class="reloj__grupo"><b id="reloj-m">--</b><small>minutos</small></span>
+      </div>
+      <p class="cierre__falta" id="ganador-falta" hidden></p>    </div>
   </div>
 </header>
 
@@ -396,6 +411,9 @@ const dos = (n) => String(n).padStart(2, '0');
 function pintarCierre() {
   const ahora = Date.now() + desfase;
   const faltaGanador = HORA_GANADOR - ahora;
+  const enMarcha = !estado?.resultado && faltaGanador > 0;
+  $('ganador-reloj').hidden = !enMarcha;
+  $('ganador-falta').hidden = enMarcha;
   if (estado?.resultado) {
     $('ganador-cuando').textContent = 'Escrutinio publicado';
     $('ganador-falta').textContent = 'Ya hay ganador';
@@ -403,10 +421,15 @@ function pintarCierre() {
     $('ganador-cuando').textContent = 'Pasadas las 22:00 del domingo';
     $('ganador-falta').textContent = 'Ganador en cualquier momento';
   } else {
-    const s = Math.floor(faltaGanador / 1000);
-    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+    // Solo horas y minutos (sin días): 35:13.
+    const minutos = Math.ceil(faltaGanador / 60000);
+    const h = String(Math.floor(minutos / 60)), m = dos(minutos % 60);
     $('ganador-cuando').textContent = 'El ganador se sabrá el domingo sobre las 22:00';
-    $('ganador-falta').textContent = (d ? `${d} d ` : '') + `${dos(h)} h ${dos(m)} min ${dos(s % 60)} s`;
+    if ($('reloj-h').textContent !== h) $('reloj-h').textContent = h;
+    if ($('reloj-m').textContent !== m) {
+      $('reloj-m').textContent = m;
+      $('ganador-reloj').setAttribute('aria-label', `Faltan ${h} horas y ${Number(m)} minutos para conocer al ganador`);
+    }
   }
 }
 

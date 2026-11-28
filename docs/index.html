@@ -406,13 +406,10 @@ const PARTIDOS = [
   { id: 'frente', nombre: 'Frente Amplio' },
 ];
 const IDS = PARTIDOS.map((p) => p.id);
-const NOMBRES = { ...Object.fromEntries(PARTIDOS.map((p) => [p.id, p.nombre])), arsenal: 'Arsenal' };
+const NOMBRES = Object.fromEntries(PARTIDOS.map((p) => [p.id, p.nombre]));
 
-// Caja especial: Paul no vota en la porra. Su caja sale ya guardada y plegada, con el Arsenal dentro,
-// y no entra en la clasificación ni en las sumas y medias. Se resuelve aquí, en la página; la hoja no cambia.
-const ESPECIALES = {
-  paul: { filas: [{ id: 'arsenal', nombre: 'Arsenal', valor: 350 }], creada: Date.parse('2026-11-28T11:40:00Z') },
-};
+// Cajas especiales (ninguna ahora mismo): permitirían pintar una caja como guardada sin que cuente.
+const ESPECIALES = {};
 const partidosDe = (p) => ESPECIALES[p.slug]?.filas ?? PARTIDOS;
 const enConcurso = (p) => !ESPECIALES[p.slug];
 // Deja las cajas especiales como guardadas, diga lo que diga la hoja.

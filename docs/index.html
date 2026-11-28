@@ -404,7 +404,7 @@ const hora = new Intl.DateTimeFormat('es-ES', { weekday: 'short', hour: '2-digit
 function cajaAbierta(li, p) {
   const entradas = {};
   const filas = el('div', 'filas');
-  const resto = el('p', 'resto');
+  const resto = el('p', 'resto resto--pasado');
   const aviso = el('p', 'aviso aviso--error');
   aviso.setAttribute('role', 'alert');
   aviso.hidden = true;
@@ -413,10 +413,9 @@ function cajaAbierta(li, p) {
   const avisar = (t) => { aviso.textContent = t; aviso.hidden = !t; };
   const alCambiar = () => {
     const suma = IDS.reduce((s, id) => s + entero(entradas[id].value), 0);
-    resto.classList.toggle('resto--pasado', suma > TOTAL);
-    resto.textContent = suma > TOTAL
-      ? `Te pasas por ${suma - TOTAL}: solo hay ${TOTAL} escaños.`
-      : `Quedan ${TOTAL - suma} escaños para el resto de partidos.`;
+    // Solo se avisa si el reparto se pasa de 350.
+    resto.hidden = suma <= TOTAL;
+    resto.textContent = suma > TOTAL ? `Te pasas por ${suma - TOTAL}: solo hay ${TOTAL} escaños.` : '';
     avisar('');
     confirmar.hidden = true;
     acciones.hidden = false;

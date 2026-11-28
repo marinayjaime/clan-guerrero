@@ -333,9 +333,15 @@ h3 { font: 800 1.15rem/1.15 var(--display); }
     </div>
     <ul class="reparto" id="reparto-lista"></ul>
     <div class="pila creencia" id="creencia" hidden>
-      <h3>Lo que cree la familia</h3>
+      <h3>Lo que cree Clan Guerrero</h3>
       <ul class="cifras" id="creencia-medias"></ul>
       <p id="creencia-frase"></p>
+    </div>
+    <div class="pila creencia" id="gente">
+      <h3>Lo que cree la gente</h3>
+      <ul class="cifras" id="gente-medias"></ul>
+      <p id="gente-frase"></p>
+      <p class="sub">Media de escaños de la última encuesta de 13 casas, con trabajo de campo del 16 al 22 de noviembre: las últimas que la ley permite publicar antes de votar. Casi todas se mueven entre 127 y 136 para el PP, 110 y 122 para el PSOE, 56 y 63 para Vox y 5 y 9 para Frente Amplio. El dato de Frente Amplio sale de las 6 casas que lo dan separado de Compromís. Recopilación: Wikipedia.</p>
     </div>
   </section>
 
@@ -824,6 +830,24 @@ function pintarReparto() {
       : `De media, el clan le da ${bloque} escaños a PP y Vox juntos: se quedarían a ${MAYORIA - bloque} de la mayoría absoluta, que está en ${MAYORIA}.`;
   }
 }
+
+// Lo que cree la gente: media de escaños de la última encuesta de cada casa (campo del 16 al 22 de noviembre de 2026).
+// 13 casas para PP, PSOE y Vox: 40dB, SocioMétrica, Data10, Sondaxe, Sigma Dos, EM-Analytics, SW Demoscopia, Ipsos,
+// Hamalgama Métrica, Winston, DYM, GAD3 e Infortécnica. Frente Amplio: las 6 que lo publican separado de Compromís.
+// Media y mediana coinciden al redondear, así que un par de encuestas extremas no mueven el dato.
+const ENCUESTAS = { pp: 131, psoe: 115, vox: 61, frente: 7 };
+function pintarGente() {
+  const ul = $('gente-medias');
+  ul.replaceChildren();
+  for (const id of ORDEN_REPARTO) {
+    const li = el('li');
+    li.append(logo(id, false), el('b', '', String(ENCUESTAS[id])), el('small', '', 'de media'));
+    ul.append(li);
+  }
+  const bloque = ENCUESTAS.pp + ENCUESTAS.vox;
+  $('gente-frase').textContent = `De media, las encuestas dan ${bloque} escaños a PP y Vox juntos: llegarían a la mayoría absoluta, que está en ${MAYORIA}. Lo dicen 12 de las 13.`;
+}
+pintarGente();
 
 // Botón del ganador: al tocarlo se da la vuelta, riñe un poco y vuelve a su sitio.
 let vuelta = 0;

@@ -1,0 +1,11 @@
+name = "clan-guerrero"
+main = "src/worker.js"
+compatibility_date = "2026-10-01"
+
+[assets]
+directory = "./docs"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "clan-guerrero"
+database_id = "00000000-0000-0000-0000-000000000000"

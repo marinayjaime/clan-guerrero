@@ -7,7 +7,7 @@
 <title>CLAN GUERRERO · Porra 29N</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap">
 <style>
 /* Composición: banda de cabecera en tinta índigo con la marca en oro; debajo,
    dos columnas (mi papeleta con el hemiciclo | los 11 campos del clan) que se apilan en móvil. */
@@ -32,7 +32,7 @@
   --c-frente: #c2327f;
   --c-resto: #a9adc4;
   --display: "Bricolage Grotesque", "Arial Narrow", "Helvetica Neue", system-ui, sans-serif;
-  --texto: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --texto: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --radio: 10px;
 }
 @media (prefers-color-scheme: dark) {
@@ -107,6 +107,7 @@ button, input { font: inherit; color: inherit; }
   background: var(--panel); border: 1px solid var(--linea); border-radius: var(--radio);
   padding: 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0;
 }
+.pila { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 h2 { font: 800 1.45rem/1.1 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
 .sub { color: var(--suave); font-size: 0.92rem; }
 .etiqueta {
@@ -292,7 +293,7 @@ details.chuleta p { margin-top: 8px; }
     <p class="sub" id="apuesta-estado" hidden></p>
 
     <form id="formulario" novalidate>
-      <div class="panel" style="border:0;padding:0">
+      <div class="pila">
         <fieldset>
           <legend class="etiqueta">¿Quién eres?</legend>
           <div class="chips" id="chips"><span class="sub">Cargando el clan…</span></div>
@@ -361,7 +362,7 @@ details.chuleta p { margin-top: 8px; }
       <button type="submit" class="btn btn--oro">Entrar</button>
     </form>
     <form id="org-dentro" hidden>
-      <div class="panel" style="border:0;padding:0">
+      <div class="pila">
         <p class="sub">Escribe el resultado oficial para que salga la clasificación. Para dejar que alguien repita su porra, pulsa «Borrar» en su ficha.</p>
         <div class="org-campos" id="org-campos"></div>
         <div class="botones">

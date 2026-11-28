@@ -405,7 +405,23 @@ const PARTIDOS = [
   { id: 'frente', nombre: 'Frente Amplio' },
 ];
 const IDS = PARTIDOS.map((p) => p.id);
-const NOMBRES = Object.fromEntries(PARTIDOS.map((p) => [p.id, p.nombre]));
+const NOMBRES = { ...Object.fromEntries(PARTIDOS.map((p) => [p.id, p.nombre])), arsenal: 'Arsenal' };
+
+// Caja especial: Paul no vota en la porra. Su caja sale ya guardada y plegada, con el Arsenal dentro,
+// y no entra en la clasificación ni en las sumas y medias. Se resuelve aquí, en la página; la hoja no cambia.
+const ESPECIALES = {
+  paul: { filas: [{ id: 'arsenal', nombre: 'Arsenal', valor: 350 }], creada: Date.parse('2026-11-28T11:40:00Z') },
+};
+const partidosDe = (p) => ESPECIALES[p.slug]?.filas ?? PARTIDOS;
+const enConcurso = (p) => !ESPECIALES[p.slug];
+// Deja las cajas especiales como guardadas, diga lo que diga la hoja.
+function conEspeciales(e) {
+  for (const p of e.personas) {
+    const esp = ESPECIALES[p.slug];
+    if (esp) p.porra = { escanos: Object.fromEntries(IDS.map((id) => [id, 0])), creada: esp.creada };
+  }
+  return e;
+}
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, txt) => {
@@ -479,8 +495,8 @@ async function cargar() {
     cargando = false;
   }
   if (!nuevo) return;
-  estado = nuevo;
-  desfase = estado.ahora - Date.now();
+  desfase = nuevo.ahora - Date.now();
+  estado = conEspeciales(nuevo);
   guardado.poner('cg-estado', JSON.stringify(estado)); // para pintar las cajas al instante en la próxima visita
   $('sin-conexion').hidden = true;
   pintar();
@@ -491,7 +507,7 @@ function pintarDesdeMemoria() {
   try {
     const previo = JSON.parse(guardado.leer('cg-estado') || 'null');
     if (!previo || !Array.isArray(previo.personas) || previo.personas.length === 0) return;
-    estado = previo;
+    estado = conEspeciales(previo);
     desfase = 0;
     pintar();
     $('recuento').textContent += ' · actualizando…';
@@ -549,10 +565,12 @@ function cajaAbierta(li, p) {
   aviso.setAttribute('role', 'alert');
   aviso.hidden = true;
 
+  const lista = PARTIDOS;
+  const sumar = () => IDS.reduce((s, id) => s + entero(entradas[id].value), 0);
   const leer = () => Object.fromEntries(IDS.map((id) => [id, entero(entradas[id].value)]));
   const avisar = (t) => { aviso.textContent = t; aviso.hidden = !t; };
   const alCambiar = () => {
-    const suma = IDS.reduce((s, id) => s + entero(entradas[id].value), 0);
+    const suma = sumar();
     // Solo se avisa si el reparto se pasa de 350.
     resto.hidden = suma <= TOTAL;
     resto.textContent = suma > TOTAL ? `Te pasas por ${suma - TOTAL}: solo hay ${TOTAL} escaños.` : '';
@@ -561,7 +579,7 @@ function cajaAbierta(li, p) {
     acciones.hidden = false;
   };
 
-  for (const partido of PARTIDOS) {
+  for (const partido of lista) {
     const fila = el('div', 'fila');
     const nombre = el('label', 'fila__nombre');
     const input = el('input');
@@ -605,7 +623,7 @@ function cajaAbierta(li, p) {
   confirmar.append(el('p', '', `Vas a guardar la porra de ${p.nombre}. Una vez guardada no se puede cambiar.`), botones);
 
   const comprobar = () => {
-    const suma = IDS.reduce((s, id) => s + entero(entradas[id].value), 0);
+    const suma = sumar();
     if (suma === 0) return 'Reparte algún escaño antes de guardar.';
     if (suma > TOTAL) return `Has repartido ${suma} escaños y solo hay ${TOTAL}. Quita ${suma - TOTAL}.`;
     return '';
@@ -662,14 +680,16 @@ function cajaGuardada(li, p, fila) {
   }
   cab.append(fin);
 
-  const filas = el('div', 'filas filas--fijas');
-  for (const partido of PARTIDOS) {
+  const lista = partidosDe(p);
+  const filas = el('div', lista.length > 1 ? 'filas filas--fijas' : 'filas');
+  for (const partido of lista) {
     const f = el('div', 'fila fila--fija');
     const nombre = el('span', 'fila__nombre');
     nombre.append(logo(partido.id, false));
     const valor = el('span', 'fila__valor');
-    const n = p.porra.escanos[partido.id];
-    if (res) {
+    const n = partido.valor ?? p.porra.escanos[partido.id];
+    if (lista.length === 1) nombre.append(el('span', '', partido.nombre));
+    if (res && enConcurso(p)) {
       const dif = n - res.escanos[partido.id];
       valor.append(el('small', '', dif === 0 ? 'clavado' : (dif > 0 ? '+' : '−') + Math.abs(dif)));
     }
@@ -713,11 +733,11 @@ function clasificar() {
   const res = estado.resultado;
   if (!res) return { orden: estado.personas.map((p) => ({ p })), ganadores: [] };
   const hechas = estado.personas
-    .filter((p) => p.porra)
+    .filter((p) => p.porra && enConcurso(p))
     .map((p) => ({ p, fallos: fallosDe(p.porra, res) }))
     .sort((a, b) => a.fallos - b.fallos);
   hechas.forEach((f, i) => { f.puesto = i && hechas[i - 1].fallos === f.fallos ? hechas[i - 1].puesto : i + 1; });
-  const pendientes = estado.personas.filter((p) => !p.porra).map((p) => ({ p }));
+  const pendientes = estado.personas.filter((p) => !p.porra || !enConcurso(p)).map((p) => ({ p }));
   return { orden: [...hechas, ...pendientes], ganadores: hechas.filter((f) => f.puesto === 1) };
 }
 
@@ -794,7 +814,7 @@ function pintarClan() {
 // Escaños repartidos por la familia: suma de todas las porras guardadas, partido a partido.
 const ORDEN_REPARTO = ['pp', 'psoe', 'vox', 'frente'];
 function pintarReparto() {
-  const hechas = estado.personas.filter((p) => p.porra);
+  const hechas = estado.personas.filter((p) => p.porra && enConcurso(p));
   const sumas = Object.fromEntries(ORDEN_REPARTO.map((id) => [id, hechas.reduce((s, p) => s + p.porra.escanos[id], 0)]));
   const tope = Math.max(1, ...Object.values(sumas));
   const ul = $('reparto-lista');
@@ -811,7 +831,7 @@ function pintarReparto() {
   }
   const total = Object.values(sumas).reduce((a, b) => a + b, 0);
   $('reparto-nota').textContent = hechas.length
-    ? `Suma de lo que ${hechas.length === 1 ? 'la porra guardada le ha dado' : `las ${hechas.length} porras guardadas le han dado`} a cada partido. En total, ${total.toLocaleString('es-ES')} escaños.`
+    ? `Suma de lo que las porras guardadas le han dado a cada partido. En total, ${total.toLocaleString('es-ES')} escaños.`
     : 'Aquí se irán sumando los escaños que cada porra le dé a cada partido. Todavía no hay ninguna guardada.';
 
   // Lo que cree la familia: la media por partido y si, con esa media, PP y Vox llegan a la mayoría absoluta.

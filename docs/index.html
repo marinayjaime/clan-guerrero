@@ -234,6 +234,14 @@ h2 { font: 800 1.45rem/1.1 var(--display); letter-spacing: -0.01em; text-wrap: b
 @media (prefers-reduced-motion: reduce) { .reparto__pista i { transition: none; } }
 
 .creencia { border-top: 1px solid var(--linea); padding-top: 16px; gap: 12px; }
+.reparto--nombres li { grid-template-columns: 96px minmax(0, 1fr) minmax(52px, auto); }
+.reparto--nombres .reparto__n { font-size: 1.25rem; }
+.reparto__quien { font-weight: 600; overflow-wrap: anywhere; }
+.extremos { display: flex; flex-direction: column; gap: 12px; }
+.extremos li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; }
+.extremos p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.extremos small { color: var(--suave); font-size: 0.85rem; min-width: 3.4em; }
+.extremos b { font-variant-numeric: tabular-nums; }
 .creencia .cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
 h3 { font: 800 1.15rem/1.15 var(--display); }
 .cifras small { color: var(--suave); font-size: 0.85rem; }
@@ -335,6 +343,7 @@ h3 { font: 800 1.15rem/1.15 var(--display); }
     <ul class="reparto" id="reparto-lista"></ul>
     <div class="pila creencia" id="creencia" hidden>
       <h3>Lo que cree Clan Guerrero</h3>
+      <p class="sub">Media de escaños de las porras guardadas.</p>
       <ul class="cifras" id="creencia-medias"></ul>
       <p id="creencia-frase"></p>
     </div>
@@ -344,6 +353,28 @@ h3 { font: 800 1.15rem/1.15 var(--display); }
       <p id="gente-frase"></p>
       <p class="sub">Media de escaños de las 121 encuestas con estimación de escaños de los dos últimos meses (trabajo de campo terminado entre el 1 de octubre y el 22 de noviembre; la ley no permite publicar más antes de votar). Ocho de cada diez dan entre 119 y 138 al PP, 103 y 130 al PSOE, 57 y 70 a Vox y 6 y 12 a Frente Amplio. El dato de Frente Amplio sale de las 78 que lo dan separado de Compromís. Recopilación: Wikipedia.</p>
     </div>
+  </section>
+
+  <section class="panel" id="sintonia" aria-labelledby="t-sintonia" hidden>
+    <div>
+      <h2 id="t-sintonia">Quién va con las encuestas y quién a la contra</h2>
+      <p class="sub">Escaños que separan cada porra de la media de las encuestas, sumando los cuatro partidos. Cuanto menos, más de acuerdo con los sondeos.</p>
+    </div>
+    <p id="sintonia-frase"></p>
+    <ol class="reparto reparto--nombres" id="sintonia-lista"></ol>
+  </section>
+
+  <section class="panel" id="extremos" aria-labelledby="t-extremos" hidden>
+    <h2 id="t-extremos">Quién da más y quién da menos</h2>
+    <ul class="extremos" id="extremos-lista"></ul>
+  </section>
+
+  <section class="panel" id="desacuerdo" aria-labelledby="t-desacuerdo" hidden>
+    <div>
+      <h2 id="t-desacuerdo">Dónde hay más desacuerdo</h2>
+      <p class="sub">Escaños que hay entre quien más y quien menos le da a cada partido.</p>
+    </div>
+    <ul class="reparto" id="desacuerdo-lista"></ul>
   </section>
 
   <section class="panel" id="ganador-caja" aria-labelledby="t-ganador">
@@ -437,6 +468,7 @@ let estado = null;         // lo último que ha dicho el servidor
 let desfase = 0;           // reloj del servidor − reloj de este aparato
 let clave = guardado.leer('cg-clave') || '';
 
+const dec = (n) => n.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const entero = (v) => Math.min(TOTAL, Math.max(0, parseInt(String(v).replace(/\D/g, ''), 10) || 0));
 const fallosDe = (porra, res) => IDS.reduce((s, id) => s + Math.abs(porra.escanos[id] - res.escanos[id]), 0);
 const cerrada = () => Date.now() + desfase >= CIERRE_APUESTAS();
@@ -839,13 +871,13 @@ function pintarReparto() {
     medias.replaceChildren();
     for (const id of ORDEN_REPARTO) {
       const li = el('li');
-      li.append(logo(id, false), el('b', '', String(Math.round(sumas[id] / hechas.length))), el('small', '', 'de media'));
+      li.append(logo(id, false), el('b', '', dec(sumas[id] / hechas.length)));
       medias.append(li);
     }
-    const bloque = Math.round((sumas.pp + sumas.vox) / hechas.length);
+    const bloque = (sumas.pp + sumas.vox) / hechas.length;
     $('creencia-frase').textContent = bloque >= MAYORIA
-      ? `De media, el clan le da ${bloque} escaños a PP y Vox juntos: llegarían a la mayoría absoluta, que está en ${MAYORIA}.`
-      : `De media, el clan le da ${bloque} escaños a PP y Vox juntos: se quedarían a ${MAYORIA - bloque} de la mayoría absoluta, que está en ${MAYORIA}.`;
+      ? `De media, el clan le da ${dec(bloque)} escaños a PP y Vox juntos: llegarían a la mayoría absoluta, que está en ${MAYORIA}.`
+      : `De media, el clan le da ${dec(bloque)} escaños a PP y Vox juntos: se quedarían a ${dec(MAYORIA - bloque)} de la mayoría absoluta, que está en ${MAYORIA}.`;
   }
 }
 
@@ -853,13 +885,13 @@ function pintarReparto() {
 // (trabajo de campo terminado del 28 de septiembre al 22 de noviembre de 2026): 121 encuestas de 20 casas.
 // Medias exactas: PP 129,40 · PSOE 113,49 · Vox 63,47. Las horquillas (127–136) cuentan por su punto medio.
 // Frente Amplio: 8,83, con las 78 encuestas que lo publican separado de Compromís.
-const ENCUESTAS = { pp: 129, psoe: 113, vox: 63, frente: 9 };
+const ENCUESTAS = { pp: 129.40, psoe: 113.49, vox: 63.47, frente: 8.83 };
 function pintarGente() {
   const ul = $('gente-medias');
   ul.replaceChildren();
   for (const id of ORDEN_REPARTO) {
     const li = el('li');
-    li.append(logo(id, false), el('b', '', String(ENCUESTAS[id])), el('small', '', 'de media'));
+    li.append(logo(id, false), el('b', '', dec(ENCUESTAS[id])));
     ul.append(li);
   }
   $('gente-frase').textContent = `En 111 de las 121 encuestas, PP y Vox suman juntos la mayoría absoluta, que está en ${MAYORIA}.`;
@@ -878,10 +910,81 @@ $('volteo').addEventListener('click', () => {
   }, 2600);
 });
 
+const juntar = (nombres) => (nombres.length > 1 ? nombres.slice(0, -1).join(', ') + ' y ' + nombres[nombres.length - 1] : nombres[0]);
+
+// Comparativas dentro de la familia y con las encuestas. Se recalculan solas con cada porra.
+function pintarComparativas() {
+  const hechas = estado.personas.filter((p) => p.porra && enConcurso(p));
+  const hay = hechas.length >= 2;
+  $('sintonia').hidden = $('extremos').hidden = $('desacuerdo').hidden = !hay;
+  if (!hay) return;
+
+  // 1) Distancia de cada porra a la media de las encuestas (suma de diferencias en los cuatro partidos).
+  const filas = hechas
+    .map((p) => ({ nombre: p.nombre, d: IDS.reduce((s, id) => s + Math.abs(p.porra.escanos[id] - ENCUESTAS[id]), 0) }))
+    .sort((a, b) => a.d - b.d);
+  const tope = Math.max(1, filas[filas.length - 1].d);
+  const igual = (a, b) => Math.abs(a - b) < 0.05;
+  const cerca = filas.filter((f) => igual(f.d, filas[0].d)).map((f) => f.nombre);
+  const lejos = filas.filter((f) => igual(f.d, filas[filas.length - 1].d)).map((f) => f.nombre);
+  $('sintonia-frase').textContent = `Quien más se parece a las encuestas: ${juntar(cerca)}. Quien más va a la contra: ${juntar(lejos)}.`;
+  const ol = $('sintonia-lista');
+  ol.replaceChildren();
+  for (const f of filas) {
+    const li = el('li');
+    const pista = el('div', 'reparto__pista');
+    const relleno = el('i');
+    relleno.style.width = (f.d / tope) * 100 + '%';
+    relleno.style.background = 'var(--oro)';
+    pista.append(relleno);
+    li.append(el('span', 'reparto__quien', f.nombre), pista, el('span', 'reparto__n', dec(f.d)));
+    ol.append(li);
+  }
+
+  // 2) y 3) Por partido: quién le da más, quién menos y cuántos escaños hay entre ambos.
+  const porPartido = PARTIDOS.map(({ id }) => {
+    const valores = hechas.map((p) => p.porra.escanos[id]);
+    const max = Math.max(...valores), min = Math.min(...valores);
+    return {
+      id, max, min,
+      mas: hechas.filter((p) => p.porra.escanos[id] === max).map((p) => p.nombre),
+      menos: hechas.filter((p) => p.porra.escanos[id] === min).map((p) => p.nombre),
+    };
+  });
+  const ex = $('extremos-lista');
+  ex.replaceChildren();
+  for (const x of porPartido) {
+    const li = el('li');
+    const textos = el('div');
+    for (const [rotulo, quien, n] of [['Más', x.mas, x.max], ['Menos', x.menos, x.min]]) {
+      const p = el('p');
+      p.append(el('small', '', rotulo), el('b', '', String(n)), el('span', '', juntar(quien)));
+      textos.append(p);
+    }
+    li.append(logo(x.id, false), textos);
+    ex.append(li);
+  }
+  const orden = [...porPartido].sort((a, b) => (b.max - b.min) - (a.max - a.min));
+  const topeDif = Math.max(1, orden[0].max - orden[0].min);
+  const des = $('desacuerdo-lista');
+  des.replaceChildren();
+  for (const x of orden) {
+    const li = el('li');
+    const pista = el('div', 'reparto__pista');
+    const relleno = el('i');
+    relleno.style.width = ((x.max - x.min) / topeDif) * 100 + '%';
+    relleno.style.background = `var(--c-${x.id})`;
+    pista.append(relleno);
+    li.append(logo(x.id, false), pista, el('span', 'reparto__n', String(x.max - x.min)));
+    des.append(li);
+  }
+}
+
 function pintar() {
   pintarCierre();
   pintarClan();
   pintarReparto();
+  pintarComparativas();
 }
 
 /* ---------- Organizador ---------- */

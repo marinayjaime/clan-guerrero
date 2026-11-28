@@ -228,6 +228,40 @@ h2 { font: 800 1.45rem/1.1 var(--display); letter-spacing: -0.01em; text-wrap: b
 .reparto__n { font: 800 1.5rem/1 var(--display); font-variant-numeric: tabular-nums; text-align: right; }
 @media (prefers-reduced-motion: reduce) { .reparto__pista i { transition: none; } }
 
+.creencia { border-top: 1px solid var(--linea); padding-top: 16px; gap: 12px; }
+.creencia .cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+h3 { font: 800 1.15rem/1.15 var(--display); }
+.cifras small { color: var(--suave); font-size: 0.85rem; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Botón del ganador: muestra la cuenta atrás y, al tocarlo, se da la vuelta. */
+.volteo {
+  display: block; width: 100%; height: 116px; padding: 0; border: 0; background: none; cursor: pointer;
+  perspective: 900px; border-radius: var(--radio);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.volteo__dentro {
+  position: relative; display: block; width: 100%; height: 100%;
+  transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.volteo--girado .volteo__dentro { transform: rotateY(180deg); }
+.volteo__cara {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border-radius: var(--radio); backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.volteo__cara--frente { background: var(--oro); color: var(--oro-tinta); }
+.volteo__cara--frente small { font-size: 0.9rem; font-weight: 700; }
+.volteo__cara--frente b {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 2.6rem; font-weight: 300; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+}
+.volteo__cara--dorso {
+  background: var(--banda); color: var(--oro); transform: rotateY(180deg);
+  font: 800 1.7rem/1.1 var(--display); text-align: center; padding-inline: 12px;
+}
+@media (prefers-reduced-motion: reduce) { .volteo__dentro { transition: none; } }
+.ganador--grande { font-size: 1.7rem; }
+
 .pie { color: var(--suave); font-size: 0.85rem; padding-block: 0 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
 .pie a { color: inherit; }
 .org-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
@@ -294,6 +328,27 @@ h2 { font: 800 1.45rem/1.1 var(--display); letter-spacing: -0.01em; text-wrap: b
       <p class="sub" id="reparto-nota">Suma de los escaños que cada porra guardada le ha dado a cada partido.</p>
     </div>
     <ul class="reparto" id="reparto-lista"></ul>
+    <div class="pila creencia" id="creencia" hidden>
+      <h3>Lo que cree la familia</h3>
+      <ul class="cifras" id="creencia-medias"></ul>
+      <p id="creencia-frase"></p>
+    </div>
+  </section>
+
+  <section class="panel" id="ganador-caja" aria-labelledby="t-ganador">
+    <h2 id="t-ganador">Ganador/a de la porra</h2>
+    <button type="button" class="volteo" id="volteo">
+      <span class="volteo__dentro">
+        <span class="volteo__cara volteo__cara--frente">
+          <small id="volteo-rotulo">Se sabrá en</small>
+          <b id="volteo-reloj">--:--:--</b>
+        </span>
+        <span class="volteo__cara volteo__cara--dorso" aria-hidden="true">No seas impaciente</span>
+      </span>
+    </button>
+    <p class="ganador ganador--grande" id="ganador-final" hidden></p>
+    <p class="sub" id="ganador-nota">Se sabrá el domingo sobre las 22:00, cuando se publique el resultado oficial.</p>
+    <span class="oculto" id="volteo-aviso" aria-live="polite"></span>
   </section>
 
   <section class="panel" id="organizador" aria-labelledby="t-org" hidden>
@@ -330,6 +385,7 @@ const EN_LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const API = EN_LOCAL ? '/api' : API_URL;
 
 const TOTAL = 350;
+const MAYORIA = 176;
 const HORA_GANADOR = Date.parse('2026-11-29T21:00:00Z');   // domingo 29N, 22:00 hora peninsular
 const CIERRE_APUESTAS = () => estado?.cierre ?? Date.parse('2026-11-29T19:00:00Z'); // domingo, 20:00
 const PARTIDOS = [
@@ -443,18 +499,26 @@ function pintarCierre() {
   const enMarcha = !estado?.resultado && faltaGanador > 0;
   $('ganador-reloj').hidden = !enMarcha;
   $('ganador-falta').hidden = enMarcha;
+  // Botón del final: mismo contador; con el resultado publicado deja paso al nombre del ganador.
+  $('volteo').hidden = !!estado?.resultado;
+  $('ganador-final').hidden = !estado?.resultado;
+  $('ganador-nota').hidden = !!estado?.resultado;
   if (estado?.resultado) {
     $('ganador-cuando').textContent = 'Escrutinio publicado';
     $('ganador-falta').textContent = 'Ya hay ganador';
   } else if (faltaGanador <= 0) {
     $('ganador-cuando').textContent = 'Pasadas las 22:00 del domingo';
     $('ganador-falta').textContent = 'Ganador en cualquier momento';
+    $('volteo-rotulo').textContent = 'Se sabrá';
+    $('volteo-reloj').textContent = 'en cualquier momento';
+    $('volteo-reloj').style.fontSize = '1.5rem';
   } else {
     // Horas, minutos y segundos (sin días): 35:13:07.
     const segundos = Math.floor(faltaGanador / 1000);
     const h = String(Math.floor(segundos / 3600)), m = dos(Math.floor((segundos % 3600) / 60));
     $('ganador-cuando').textContent = 'El ganador se sabrá el domingo sobre las 22:00';
     $('reloj-s').textContent = dos(segundos % 60);
+    $('volteo-reloj').textContent = `${h}:${m}:${dos(segundos % 60)}`;
     if ($('reloj-h').textContent !== h) $('reloj-h').textContent = h;
     if ($('reloj-m').textContent !== m) {
       $('reloj-m').textContent = m;
@@ -688,6 +752,9 @@ function pintarClan() {
       const n = ganadores[0].fallos;
       g.textContent = `${nombres.length > 1 ? 'Ganan' : 'Gana'} la porra: ${quien}, con ${n === 1 ? '1 fallo' : n + ' fallos'}.`;
     }
+    $('ganador-final').textContent = ganadores.length
+      ? `${ganadores.map((x) => x.p.nombre).join(' y ')}, con ${ganadores[0].fallos === 1 ? '1 fallo' : ganadores[0].fallos + ' fallos'}.`
+      : 'Nadie llegó a apostar.';
   }
 }
 
@@ -713,7 +780,35 @@ function pintarReparto() {
   $('reparto-nota').textContent = hechas.length
     ? `Suma de lo que ${hechas.length === 1 ? 'la porra guardada le ha dado' : `las ${hechas.length} porras guardadas le han dado`} a cada partido. En total, ${total.toLocaleString('es-ES')} escaños.`
     : 'Aquí se irán sumando los escaños que cada porra le dé a cada partido. Todavía no hay ninguna guardada.';
+
+  // Lo que cree la familia: la media por partido y si, con esa media, PP y Vox llegan a la mayoría absoluta.
+  $('creencia').hidden = hechas.length === 0;
+  if (hechas.length) {
+    const medias = $('creencia-medias');
+    medias.replaceChildren();
+    for (const id of ORDEN_REPARTO) {
+      const li = el('li');
+      li.append(logo(id, false), el('b', '', String(Math.round(sumas[id] / hechas.length))), el('small', '', 'de media'));
+      medias.append(li);
+    }
+    const bloque = Math.round((sumas.pp + sumas.vox) / hechas.length);
+    $('creencia-frase').textContent = bloque >= MAYORIA
+      ? `De media, el clan le da ${bloque} escaños a PP y Vox juntos: llegarían a la mayoría absoluta, que está en ${MAYORIA}.`
+      : `De media, el clan le da ${bloque} escaños a PP y Vox juntos: se quedarían a ${MAYORIA - bloque} de la mayoría absoluta, que está en ${MAYORIA}.`;
+  }
 }
+
+// Botón del ganador: al tocarlo se da la vuelta, riñe un poco y vuelve a su sitio.
+let vuelta = 0;
+$('volteo').addEventListener('click', () => {
+  $('volteo').classList.add('volteo--girado');
+  $('volteo-aviso').textContent = 'No seas impaciente.';
+  clearTimeout(vuelta);
+  vuelta = setTimeout(() => {
+    $('volteo').classList.remove('volteo--girado');
+    $('volteo-aviso').textContent = '';
+  }, 2600);
+});
 
 function pintar() {
   pintarCierre();

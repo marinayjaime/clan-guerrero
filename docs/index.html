@@ -113,11 +113,11 @@ button, input { font: inherit; color: inherit; }
 .reloj {
   display: flex; align-items: flex-start; gap: 0.08em; margin-top: 2px; color: #ffffff;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: clamp(4rem, 21vw, 6rem); line-height: 1;
+  font-size: clamp(2.6rem, 12vw, 3.4rem); line-height: 1;
 }
 .reloj__grupo { display: flex; flex-direction: column; align-items: center; }
 .reloj b { font-weight: 200; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.reloj small { font-size: 0.8rem; font-weight: 500; letter-spacing: 0.02em; color: var(--banda-suave); margin-top: 6px; }
+.reloj small { font-size: 0.78rem; font-weight: 500; letter-spacing: 0.02em; color: var(--banda-suave); margin-top: 4px; }
 .reloj__sep { font-weight: 200; transform: translateY(-0.07em); }
 
 /* ---------- Estructura ---------- */
@@ -264,6 +264,8 @@ h2 { font: 800 1.45rem/1.1 var(--display); letter-spacing: -0.01em; text-wrap: b
         <span class="reloj__grupo"><b id="reloj-h">--</b><small>horas</small></span>
         <span class="reloj__sep" aria-hidden="true">:</span>
         <span class="reloj__grupo"><b id="reloj-m">--</b><small>minutos</small></span>
+        <span class="reloj__sep" aria-hidden="true">:</span>
+        <span class="reloj__grupo" aria-hidden="true"><b id="reloj-s">--</b><small>segundos</small></span>
       </div>
       <p class="cierre__falta" id="ganador-falta" hidden></p>    </div>
   </div>
@@ -421,10 +423,11 @@ function pintarCierre() {
     $('ganador-cuando').textContent = 'Pasadas las 22:00 del domingo';
     $('ganador-falta').textContent = 'Ganador en cualquier momento';
   } else {
-    // Solo horas y minutos (sin días): 35:13.
-    const minutos = Math.ceil(faltaGanador / 60000);
-    const h = String(Math.floor(minutos / 60)), m = dos(minutos % 60);
+    // Horas, minutos y segundos (sin días): 35:13:07.
+    const segundos = Math.floor(faltaGanador / 1000);
+    const h = String(Math.floor(segundos / 3600)), m = dos(Math.floor((segundos % 3600) / 60));
     $('ganador-cuando').textContent = 'El ganador se sabrá el domingo sobre las 22:00';
+    $('reloj-s').textContent = dos(segundos % 60);
     if ($('reloj-h').textContent !== h) $('reloj-h').textContent = h;
     if ($('reloj-m').textContent !== m) {
       $('reloj-m').textContent = m;

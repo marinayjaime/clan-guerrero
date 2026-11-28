@@ -341,7 +341,7 @@ h3 { font: 800 1.15rem/1.15 var(--display); }
       <h3>Lo que cree la gente</h3>
       <ul class="cifras" id="gente-medias"></ul>
       <p id="gente-frase"></p>
-      <p class="sub">Media de escaños de la última encuesta de 13 casas, con trabajo de campo del 16 al 22 de noviembre: las últimas que la ley permite publicar antes de votar. Casi todas se mueven entre 127 y 136 para el PP, 110 y 122 para el PSOE, 56 y 63 para Vox y 5 y 9 para Frente Amplio. El dato de Frente Amplio sale de las 6 casas que lo dan separado de Compromís. Recopilación: Wikipedia.</p>
+      <p class="sub">Media de escaños de las 121 encuestas con estimación de escaños de los dos últimos meses (trabajo de campo terminado entre el 1 de octubre y el 22 de noviembre; la ley no permite publicar más antes de votar). Ocho de cada diez dan entre 119 y 138 al PP, 103 y 130 al PSOE, 57 y 70 a Vox y 6 y 12 a Frente Amplio. El dato de Frente Amplio sale de las 78 que lo dan separado de Compromís. Recopilación: Wikipedia.</p>
     </div>
   </section>
 
@@ -831,11 +831,11 @@ function pintarReparto() {
   }
 }
 
-// Lo que cree la gente: media de escaños de la última encuesta de cada casa (campo del 16 al 22 de noviembre de 2026).
-// 13 casas para PP, PSOE y Vox: 40dB, SocioMétrica, Data10, Sondaxe, Sigma Dos, EM-Analytics, SW Demoscopia, Ipsos,
-// Hamalgama Métrica, Winston, DYM, GAD3 e Infortécnica. Frente Amplio: las 6 que lo publican separado de Compromís.
-// Media y mediana coinciden al redondear, así que un par de encuestas extremas no mueven el dato.
-const ENCUESTAS = { pp: 131, psoe: 115, vox: 61, frente: 7 };
+// Lo que cree la gente: media de escaños de TODAS las encuestas con estimación de escaños de los dos últimos meses
+// (trabajo de campo terminado del 28 de septiembre al 22 de noviembre de 2026): 121 encuestas de 20 casas.
+// Medias exactas: PP 129,40 · PSOE 113,49 · Vox 63,47. Las horquillas (127–136) cuentan por su punto medio.
+// Frente Amplio: 8,83, con las 78 encuestas que lo publican separado de Compromís.
+const ENCUESTAS = { pp: 129, psoe: 113, vox: 63, frente: 9 };
 function pintarGente() {
   const ul = $('gente-medias');
   ul.replaceChildren();
@@ -844,8 +844,7 @@ function pintarGente() {
     li.append(logo(id, false), el('b', '', String(ENCUESTAS[id])), el('small', '', 'de media'));
     ul.append(li);
   }
-  const bloque = ENCUESTAS.pp + ENCUESTAS.vox;
-  $('gente-frase').textContent = `De media, las encuestas dan ${bloque} escaños a PP y Vox juntos: llegarían a la mayoría absoluta, que está en ${MAYORIA}. Lo dicen 12 de las 13.`;
+  $('gente-frase').textContent = `En 111 de las 121 encuestas, PP y Vox suman juntos la mayoría absoluta, que está en ${MAYORIA}.`;
 }
 pintarGente();
 

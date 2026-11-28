@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&display=swap">
 <style>
-/* Composición: banda de cabecera en tinta índigo con la marca en oro; debajo,
-   dos columnas (mi papeleta con el hemiciclo | los 11 campos del clan) que se apilan en móvil. */
+/* Composición: banda de cabecera en tinta índigo con la marca en oro y la cuenta atrás;
+   debajo, una rejilla con una caja por cada miembro del clan y, al final, la suma familiar. */
 :root {
   --fondo: #eef0f6;
   --panel: #ffffff;
@@ -30,7 +30,6 @@
   --c-pp: #1f8ad6;
   --c-psoe: #e1232b;
   --c-frente: #c2327f;
-  --c-resto: #a9adc4;
   --display: "Bricolage Grotesque", "Arial Narrow", "Helvetica Neue", system-ui, sans-serif;
   --texto: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --radio: 10px;
@@ -49,7 +48,6 @@
     --error: #ff8387;
     --ok: #62d49b;
     --c-frente: #e0559e;
-    --c-resto: #5d628a;
   }
 }
 
@@ -61,9 +59,8 @@ body {
   color: var(--tinta);
   font: 400 16px/1.5 var(--texto);
 }
-h1, h2, h3, p, ul, ol, fieldset, legend { margin: 0; padding: 0; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
-fieldset { border: 0; min-width: 0; }
 button, input { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
@@ -77,72 +74,67 @@ button, input { font: inherit; color: inherit; }
 
 /* ---------- Cabecera ---------- */
 .cabecera { background: var(--banda); color: var(--banda-tinta); border-bottom: 4px solid var(--oro); }
-.cabecera__in {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 16px 32px; padding-block: 22px;
+.cabecera__in { padding-block: 18px 20px; }
+/* Hero: la foto del clan, con la marca sobre un degradado en la parte baja (suelo y sillas, nunca las caras). */
+.hero { position: relative; background: var(--banda); }
+.hero__foto {
+  display: block; width: 100%; max-width: 1400px; margin-inline: auto; height: auto;
+  aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 44%;
+}
+@media (min-width: 700px) { .hero__foto { aspect-ratio: 16 / 9; max-height: 640px; } }
+.hero__pie {
+  position: absolute; inset: auto 0 0 0; padding-block: 72px 14px;
+  background: linear-gradient(to top, rgba(8, 10, 28, 0.94) 0%, rgba(8, 10, 28, 0.7) 45%, rgba(8, 10, 28, 0) 100%);
 }
 .marca { display: flex; align-items: center; gap: 14px; color: var(--oro); min-width: 0; }
-.escudo { width: 46px; height: 53px; flex: none; }
+.escudo { width: clamp(58px, 13vw, 84px); height: auto; flex: none; }
+.escudo text { font: 800 19px var(--display); fill: currentColor; letter-spacing: -0.02em; }
 .marca h1 {
-  font: 800 clamp(2rem, 7vw, 3.4rem)/0.92 var(--display);
+  font: 800 clamp(1.9rem, 7vw, 3.4rem)/0.92 var(--display);
   letter-spacing: -0.02em; text-transform: uppercase;
 }
-.lema { color: var(--banda-suave); font-size: 0.95rem; margin-top: 4px; }
-.cierre { text-align: right; }
+.lema { color: var(--banda-tinta); font-size: 0.95rem; margin-top: 6px; }
+.cierre { text-align: left; }
 .cierre__cuando { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--banda-suave); }
 .cierre__falta { font: 800 clamp(1.7rem, 6vw, 2.3rem)/1.1 var(--display); font-variant-numeric: tabular-nums; color: var(--oro); }
 .cierre__apuestas { font-size: 0.9rem; color: var(--banda-suave); margin-top: 4px; }
-@media (max-width: 620px) { .cierre { text-align: left; } }
 
-/* ---------- Rejilla ---------- */
-.rejilla {
-  display: grid; gap: 24px; padding-block: 24px 48px;
-  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
-  align-items: start;
-}
-.rejilla > .entera { grid-column: 1 / -1; }
-@media (max-width: 860px) { .rejilla { grid-template-columns: minmax(0, 1fr); } }
-
+/* ---------- Estructura ---------- */
+.cuerpo { display: flex; flex-direction: column; gap: 24px; padding-block: 24px 40px; }
 .panel {
   background: var(--panel); border: 1px solid var(--linea); border-radius: var(--radio);
   padding: 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0;
 }
 .pila { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 h2 { font: 800 1.45rem/1.1 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
-.sub { color: var(--suave); font-size: 0.92rem; }
-.etiqueta {
-  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--suave);
-}
+.sub { color: var(--suave); font-size: 0.92rem; max-width: 65ch; }
+.etiqueta { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--suave); }
+.clan__cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
 
-/* ---------- Quién eres ---------- */
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.chip { position: relative; }
-.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.chip span {
-  display: block; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--linea);
-  background: var(--hueco); font-weight: 600; font-size: 0.95rem; white-space: nowrap;
+/* ---------- Cajas de cada miembro ---------- */
+.personas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; align-items: start; }
+.persona {
+  background: var(--panel); border: 1px solid var(--linea); border-radius: var(--radio);
+  padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0;
 }
-.chip input:checked + span { background: var(--tinta); color: var(--panel); border-color: var(--tinta); }
-.chip input:focus-visible + span { outline: 3px solid var(--oro); outline-offset: 2px; }
-.chip input:disabled { cursor: default; }
-.chip input:disabled + span { color: var(--suave); background: transparent; border-style: dashed; text-decoration: line-through; }
-
-/* ---------- Hemiciclo ---------- */
-.hemi { position: relative; max-width: 440px; width: 100%; margin-inline: auto; }
-.hemi svg { display: block; width: 100%; height: auto; }
-.hemi circle { transition: fill 0.18s ease; }
-.hemi__marca { stroke: var(--suave); stroke-width: 0.6; }
-.hemi__176 { fill: var(--suave); font: 600 7px var(--texto); }
-.hemi__centro {
-  position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%);
-  width: 38%; text-align: center; line-height: 1.05;
+.persona__cab { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.persona__nombre { font: 800 1.3rem/1.15 var(--display); }
+.persona__fin { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.persona__meta { color: var(--suave); font-size: 0.85rem; }
+.sello {
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 999px; border: 1px solid currentColor; color: var(--ok); white-space: nowrap;
 }
-.hemi__centro strong { display: block; font: 800 clamp(1.5rem, 7vw, 2.1rem)/1 var(--display); font-variant-numeric: tabular-nums; }
-.hemi__centro span { font-size: 0.8rem; color: var(--suave); }
-.hemi--pasado .hemi__centro strong, .hemi--pasado .hemi__centro span { color: var(--error); }
-@media (prefers-reduced-motion: reduce) { .hemi circle { transition: none; } }
+.sello--gris { color: var(--suave); }
+.puesto {
+  font: 800 0.95rem/1 var(--display); min-width: 30px; height: 30px; padding-inline: 6px; border-radius: 999px;
+  display: inline-grid; place-items: center; background: var(--hueco); border: 1px solid var(--linea);
+  font-variant-numeric: tabular-nums;
+}
+.persona--primera { border-color: var(--oro); box-shadow: inset 0 0 0 1px var(--oro); }
+.persona--primera .puesto { background: var(--oro); border-color: var(--oro); color: var(--oro-tinta); }
+.fallos { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* ---------- Filas de partidos ---------- */
 .filas { display: flex; flex-direction: column; gap: 8px; }
 .fila {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px;
@@ -156,21 +148,16 @@ h2 { font: 800 1.45rem/1.1 var(--display); letter-spacing: -0.01em; text-wrap: b
   font-size: 1.25rem; font-weight: 600; line-height: 1; cursor: pointer;
 }
 .paso button:active { background: var(--linea); }
-.paso input, .campo input {
+.paso input {
   width: 68px; height: 40px; text-align: center; border-radius: 8px; border: 1.5px solid var(--linea);
   background: var(--panel); font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums;
 }
-.fila--resto { background: transparent; border-style: dashed; padding: 10px 12px; color: var(--suave); }
-.fila--resto output { font-weight: 700; font-variant-numeric: tabular-nums; padding-right: 8px; }
-.campo { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
-.campo__texto { display: flex; flex-direction: column; }
-.campo__texto small { color: var(--suave); font-size: 0.82rem; }
-.campo__caja { display: flex; align-items: center; gap: 6px; font-weight: 700; }
-.campo input { width: 84px; }
-
-details.chuleta { border-top: 1px solid var(--linea); padding-top: 12px; font-size: 0.9rem; color: var(--suave); }
-details.chuleta summary { cursor: pointer; font-weight: 600; color: var(--tinta); }
-details.chuleta p { margin-top: 8px; }
+.fila--fija { padding: 10px 12px; }
+.fila__valor { display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
+.fila__valor b { font-size: 1.15rem; }
+.fila__valor small { color: var(--suave); font-size: 0.85rem; }
+.resto { color: var(--suave); font-size: 0.9rem; }
+.resto--pasado { color: var(--error); font-weight: 600; }
 
 /* ---------- Botones y avisos ---------- */
 .btn {
@@ -180,47 +167,20 @@ details.chuleta p { margin-top: 8px; }
 .btn--oro { background: var(--oro); border-color: var(--oro); color: var(--oro-tinta); }
 .btn--oro:hover { filter: brightness(1.05); }
 .btn--peligro { color: var(--error); }
-.btn--mini { min-height: 34px; padding: 4px 10px; font-size: 0.82rem; }
+.btn--mini { min-height: 34px; padding: 6px 12px; font-size: 0.85rem; }
 .btn:disabled { opacity: 0.55; cursor: default; }
 .botones { display: flex; flex-wrap: wrap; gap: 10px; }
-.botones .btn--oro { flex: 1 1 180px; }
+.botones .btn { flex: 1 1 140px; }
 .aviso { padding: 10px 12px; border-radius: 8px; font-size: 0.92rem; font-weight: 500; border: 1px solid; }
 .aviso--error { color: var(--error); border-color: currentColor; }
-.aviso--ok { color: var(--ok); border-color: currentColor; }
-.confirmar { border: 1.5px solid var(--oro); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.confirmar { border: 1.5px solid var(--oro); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .confirmar p { font-weight: 600; }
 
-/* ---------- Lista del clan ---------- */
-.clan { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.clan__cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
-.personas { display: flex; flex-direction: column; gap: 10px; }
-.persona {
-  background: var(--panel); border: 1px solid var(--linea); border-radius: var(--radio);
-  padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
-}
-.persona--pendiente { background: transparent; border-style: dashed; flex-direction: row; align-items: center; justify-content: space-between; padding-block: 10px; }
-.persona--pendiente .persona__nombre { color: var(--suave); }
-.persona__cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-.persona__nombre { font: 800 1.15rem/1.2 var(--display); }
-.persona__meta { color: var(--suave); font-size: 0.82rem; }
-.persona__fin { margin-left: auto; display: flex; align-items: center; gap: 10px; }
-.puesto {
-  font: 800 0.95rem/1 var(--display); min-width: 28px; height: 28px; padding-inline: 6px; border-radius: 999px;
-  display: inline-grid; place-items: center; background: var(--hueco); border: 1px solid var(--linea);
-  font-variant-numeric: tabular-nums;
-}
-.persona--primera { border-color: var(--oro); box-shadow: inset 0 0 0 1px var(--oro); }
-.persona--primera .puesto { background: var(--oro); border-color: var(--oro); color: var(--oro-tinta); }
-.fallos { font-weight: 700; font-variant-numeric: tabular-nums; }
-
-.barra { position: relative; display: flex; height: 14px; border-radius: 4px; overflow: hidden; background: var(--hueco); }
-.barra i { display: block; height: 100%; min-width: 0; }
-.barra::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--panel); opacity: 0.9; }
-.cifras { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.92rem; }
-.cifras li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-.cifras b { font-variant-numeric: tabular-nums; }
-.cifras small { color: var(--suave); font-variant-numeric: tabular-nums; }
-.cifras .punto { width: 10px; height: 10px; }
+/* ---------- Resultado y suma familiar ---------- */
+.ganador { font: 800 1.3rem/1.2 var(--display); color: var(--oro-texto); }
+.cifras { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.cifras li { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.cifras b { font: 800 1.3rem/1 var(--display); font-variant-numeric: tabular-nums; }
 
 .reparto { display: flex; flex-direction: column; gap: 10px; }
 .reparto li { display: grid; grid-template-columns: minmax(96px, 150px) minmax(0, 1fr) minmax(56px, auto); align-items: center; gap: 12px; }
@@ -230,36 +190,36 @@ details.chuleta p { margin-top: 8px; }
 .reparto__n { font: 800 1.5rem/1 var(--display); font-variant-numeric: tabular-nums; text-align: right; }
 @media (prefers-reduced-motion: reduce) { .reparto__pista i { transition: none; } }
 
-.ganador { font: 800 1.2rem/1.2 var(--display); color: var(--oro-texto); }
-.resultado__cuerpo { display: grid; gap: 20px; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); align-items: center; }
-@media (max-width: 700px) { .resultado__cuerpo { grid-template-columns: minmax(0, 1fr); } }
-.resultado__texto { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-
 .pie { color: var(--suave); font-size: 0.85rem; padding-block: 0 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
 .pie a { color: inherit; }
 .org-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-.org-campos label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 0.9rem; }
+.org-campos label, .org-clave label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 0.9rem; }
 .org-campos input, .org-clave input {
   height: 42px; border-radius: 8px; border: 1.5px solid var(--linea); background: var(--panel); padding-inline: 10px; font-weight: 700; width: 100%;
 }
 .org-clave { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
-.org-clave label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 0.9rem; flex: 1 1 200px; }
+.org-clave label { flex: 1 1 200px; }
 </style>
 </head>
 <body>
 
 <header class="cabecera">
-  <div class="ancho cabecera__in">
-    <div>
-      <div class="marca">
-        <svg class="escudo" viewBox="0 0 40 46" aria-hidden="true">
-          <path d="M3 3h34v20c0 11-7.5 17.5-17 21C10.5 40.5 3 34 3 23z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
-          <path d="M26.5 17.5a7.5 7.5 0 1 0 1 8.5V22H20" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <h1>Clan Guerrero</h1>
+  <div class="hero">
+    <img class="hero__foto" src="clan.jpg" width="1600" height="1200" alt="El clan Guerrero al completo, posando juntos en un restaurante">
+    <div class="hero__pie">
+      <div class="ancho">
+        <div class="marca">
+          <svg class="escudo" viewBox="0 0 76 46" role="img" aria-label="12CR">
+            <path d="M3 3h70v19c0 11-15 17.5-35 21C18 39.500 3 33 3 22z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+            <text x="38" y="27" text-anchor="middle">12CR</text>
+          </svg>
+          <h1>Clan Guerrero</h1>
+        </div>
+        <p class="lema">La porra de las elecciones generales del 29N</p>
       </div>
-      <p class="lema">La porra de las elecciones generales del 29N</p>
     </div>
+  </div>
+  <div class="ancho cabecera__in">
     <div class="cierre">
       <p class="cierre__cuando" id="ganador-cuando">El ganador se sabrá el domingo sobre las 22:00</p>
       <p class="cierre__falta" id="ganador-falta" role="timer" aria-label="Cuenta atrás hasta conocer al ganador">&nbsp;</p>
@@ -268,84 +228,27 @@ details.chuleta p { margin-top: 8px; }
   </div>
 </header>
 
-<main class="ancho rejilla">
+<main class="ancho cuerpo">
 
-  <section class="panel entera" id="resultado" aria-labelledby="t-resultado" hidden>
+  <section class="panel" id="resultado" aria-labelledby="t-resultado" hidden>
     <p class="etiqueta">Resultado oficial</p>
-    <div class="resultado__cuerpo">
-      <div class="hemi"><svg id="hemi-resultado" viewBox="0 -8 200 112" role="img" aria-label="Hemiciclo con el resultado oficial"></svg></div>
-      <div class="resultado__texto">
-        <h2 id="t-resultado">Así ha quedado el Congreso</h2>
-        <ul class="cifras" id="resultado-cifras"></ul>
-        <p class="ganador" id="ganador"></p>
-        <p class="sub">Un fallo por cada escaño de diferencia en Vox, PP, PSOE y Frente Amplio. Gana quien menos falle; si hay empate, quien más se acerque en la participación.</p>
-      </div>
-    </div>
+    <h2 id="t-resultado">Así ha quedado el Congreso</h2>
+    <ul class="cifras" id="resultado-cifras"></ul>
+    <p class="ganador" id="ganador"></p>
+    <p class="sub">Un fallo por cada escaño de diferencia en Vox, PP, PSOE y Frente Amplio. Gana quien menos falle.</p>
   </section>
 
-  <section class="panel" id="apuesta" aria-labelledby="t-apuesta">
-    <div>
-      <h2 id="t-apuesta">Haz tu porra</h2>
-      <p class="sub">Reparte los 350 escaños del Congreso. Al guardar, tu porra queda cerrada y nadie puede cambiarla, tú tampoco.</p>
-    </div>
-
-    <p class="aviso aviso--ok" id="hecho" role="status" hidden></p>
-    <p class="sub" id="apuesta-estado" hidden></p>
-
-    <form id="formulario" novalidate>
-      <div class="pila">
-        <fieldset>
-          <legend class="etiqueta">¿Quién eres?</legend>
-          <div class="chips" id="chips"><span class="sub">Cargando el clan…</span></div>
-        </fieldset>
-
-        <div class="hemi" id="hemi-mio-caja">
-          <svg id="hemi-mio" viewBox="0 -8 200 112" role="img" aria-label="Hemiciclo con tu reparto de escaños"></svg>
-          <div class="hemi__centro"><strong id="resto-n">350</strong><span id="resto-t">para el resto de partidos</span></div>
-        </div>
-        <p class="sub">La marca de arriba señala la mayoría absoluta: 176 escaños.</p>
-
-        <div class="filas" id="filas"></div>
-
-        <div class="campo">
-          <label class="campo__texto" for="participacion">
-            <span><strong>Participación</strong></span>
-            <small>La que dé el escrutinio esa noche. En 2023 fue del 70,4&nbsp;%.</small>
-          </label>
-          <span class="campo__caja"><input id="participacion" type="text" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="0,0"> %</span>
-        </div>
-
-        <details class="chuleta">
-          <summary>Chuleta: qué dicen las encuestas</summary>
-          <p>40dB: PP 130 · PSOE 124 · Vox 57. SocioMétrica: PP 135 · Vox 61. GAD3: PP 131. La media de noviembre da al PP un 30,9&nbsp;% del voto, al PSOE un 28,5&nbsp;% y a Vox un 18,4&nbsp;%.</p>
-        </details>
-
-        <p class="aviso aviso--error" id="aviso" role="alert" hidden></p>
-
-        <div class="botones" id="acciones">
-          <button type="submit" class="btn btn--oro" id="guardar">Guardar porra</button>
-        </div>
-        <div class="confirmar" id="confirmar" hidden>
-          <p id="confirmar-texto"></p>
-          <div class="botones">
-            <button type="button" class="btn btn--oro" id="confirmar-si">Sí, guardar y cerrar</button>
-            <button type="button" class="btn" id="confirmar-no">Seguir editando</button>
-          </div>
-        </div>
-      </div>
-    </form>
-  </section>
-
-  <section class="clan" aria-labelledby="t-clan">
+  <section class="pila" aria-labelledby="t-clan">
     <div class="clan__cab">
       <h2 id="t-clan">Las porras del clan</h2>
       <p class="sub" id="recuento">Cargando…</p>
     </div>
-    <p class="aviso aviso--error" id="sin-conexion" hidden>No se puede conectar con la porra. Se reintenta sola en unos segundos.</p>
+    <p class="sub">Busca tu caja y reparte escaños entre Vox, PP, PSOE y Frente Amplio (hay 350 en total). Al guardar, tu porra queda cerrada y nadie puede cambiarla, tú tampoco.</p>
+    <p class="aviso aviso--error" id="sin-conexion" hidden></p>
     <ol class="personas" id="personas"></ol>
   </section>
 
-  <section class="panel entera" id="reparto" aria-labelledby="t-reparto">
+  <section class="panel" id="reparto" aria-labelledby="t-reparto">
     <div>
       <h2 id="t-reparto">Escaños repartidos por la familia</h2>
       <p class="sub" id="reparto-nota">Suma de los escaños que cada porra guardada le ha dado a cada partido.</p>
@@ -353,7 +256,7 @@ details.chuleta p { margin-top: 8px; }
     <ul class="reparto" id="reparto-lista"></ul>
   </section>
 
-  <section class="panel entera" id="organizador" aria-labelledby="t-org" hidden>
+  <section class="panel" id="organizador" aria-labelledby="t-org" hidden>
     <h2 id="t-org">Organizador</h2>
     <form class="org-clave" id="org-entrada">
       <label for="org-clave">Clave de organizador
@@ -361,15 +264,13 @@ details.chuleta p { margin-top: 8px; }
       </label>
       <button type="submit" class="btn btn--oro">Entrar</button>
     </form>
-    <form id="org-dentro" hidden>
-      <div class="pila">
-        <p class="sub">Escribe el resultado oficial para que salga la clasificación. Para dejar que alguien repita su porra, pulsa «Borrar» en su ficha.</p>
-        <div class="org-campos" id="org-campos"></div>
-        <div class="botones">
-          <button type="submit" class="btn btn--oro">Publicar resultado</button>
-          <button type="button" class="btn btn--peligro" id="org-quitar">Quitar resultado</button>
-          <button type="button" class="btn" id="org-salir">Salir</button>
-        </div>
+    <form id="org-dentro" class="pila" hidden>
+      <p class="sub">Escribe el resultado oficial para que salga la clasificación. Para dejar que alguien repita su porra, pulsa «Borrar» en su caja.</p>
+      <div class="org-campos" id="org-campos"></div>
+      <div class="botones">
+        <button type="submit" class="btn btn--oro">Publicar resultado</button>
+        <button type="button" class="btn btn--peligro" id="org-quitar">Quitar resultado</button>
+        <button type="button" class="btn" id="org-salir">Salir</button>
       </div>
     </form>
     <p class="aviso aviso--error" id="org-aviso" role="alert" hidden></p>
@@ -384,12 +285,12 @@ details.chuleta p { margin-top: 8px; }
 <script>
 'use strict';
 
-// Dirección del servidor de la porra. En local y en workers.dev es el mismo sitio que sirve la página.
-const API_PUBLICA = 'https://clan-guerrero.SUBDOMINIO.workers.dev';
-const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.hostname.endsWith('.workers.dev') ? '' : API_PUBLICA;
+// URL de la aplicación web de Google Apps Script (termina en /exec). Ver google-apps-script.gs.
+const API_URL = '';
+const EN_LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const API = EN_LOCAL ? '/api' : API_URL;
 
 const TOTAL = 350;
-const MAYORIA = 176;
 const HORA_GANADOR = Date.parse('2026-11-29T21:00:00Z');   // domingo 29N, 22:00 hora peninsular
 const CIERRE_APUESTAS = () => estado?.cierre ?? Date.parse('2026-11-29T19:00:00Z'); // domingo, 20:00
 const PARTIDOS = [
@@ -399,8 +300,7 @@ const PARTIDOS = [
   { id: 'frente', nombre: 'Frente Amplio' },
 ];
 const IDS = PARTIDOS.map((p) => p.id);
-const ORDEN_HEMICICLO = ['frente', 'psoe', 'resto', 'pp', 'vox']; // de izquierda a derecha
-const NOMBRES = { ...Object.fromEntries(PARTIDOS.map((p) => [p.id, p.nombre])), resto: 'Resto' };
+const NOMBRES = Object.fromEntries(PARTIDOS.map((p) => [p.id, p.nombre]));
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, txt) => {
@@ -417,223 +317,52 @@ const guardado = {
 let estado = null;         // lo último que ha dicho el servidor
 let desfase = 0;           // reloj del servidor − reloj de este aparato
 let clave = guardado.leer('cg-clave') || '';
-let enviando = false;
 
-/* ---------- Cuentas ---------- */
-const conResto = (esc) => ({ ...esc, resto: TOTAL - IDS.reduce((s, id) => s + (esc[id] || 0), 0) });
-const fallosDe = (porra, res) => IDS.reduce((s, id) => s + Math.abs(porra.escanos[id] - res.escanos[id]), 0);
-const pct = (n) => n.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' %';
 const entero = (v) => Math.min(TOTAL, Math.max(0, parseInt(String(v).replace(/\D/g, ''), 10) || 0));
-const decimal = (v) => {
-  const n = parseFloat(String(v).trim().replace(',', '.'));
-  return Number.isFinite(n) ? n : NaN;
-};
+const fallosDe = (porra, res) => IDS.reduce((s, id) => s + Math.abs(porra.escanos[id] - res.escanos[id]), 0);
+const cerrada = () => Date.now() + desfase >= CIERRE_APUESTAS();
+const punto = (id) => { const p = el('span', 'punto'); p.style.background = `var(--c-${id})`; return p; };
 
-/* ---------- Hemiciclo: 350 escaños en 10 filas ---------- */
-function crearHemiciclo(svg) {
-  const NS = 'http://www.w3.org/2000/svg';
-  const filas = 10, r0 = 42, r1 = 95, cx = 100, cy = 100;
-  const radios = Array.from({ length: filas }, (_, i) => r0 + ((r1 - r0) * i) / (filas - 1));
-  const suma = radios.reduce((a, b) => a + b, 0);
-  const porFila = radios.map((r) => Math.round((TOTAL * r) / suma));
-  porFila[filas - 1] += TOTAL - porFila.reduce((a, b) => a + b, 0);
-  const puntos = [];
-  radios.forEach((r, i) => {
-    for (let j = 0; j < porFila[i]; j++) {
-      const t = Math.PI * (1 - j / (porFila[i] - 1));
-      puntos.push({ t, r, x: cx + r * Math.cos(t), y: cy - r * Math.sin(t) });
-    }
-  });
-  puntos.sort((a, b) => b.t - a.t || a.r - b.r);
-  const nodos = puntos.map((p) => {
-    const c = document.createElementNS(NS, 'circle');
-    c.setAttribute('cx', p.x.toFixed(2));
-    c.setAttribute('cy', p.y.toFixed(2));
-    c.setAttribute('r', '2.45');
-    c.style.fill = 'var(--c-resto)';
-    svg.appendChild(c);
-    return c;
-  });
-  const marca = document.createElementNS(NS, 'line');
-  marca.setAttribute('x1', cx); marca.setAttribute('x2', cx);
-  marca.setAttribute('y1', '-1'); marca.setAttribute('y2', '2.2');
-  marca.setAttribute('class', 'hemi__marca');
-  svg.appendChild(marca);
-  const texto = document.createElementNS(NS, 'text');
-  texto.setAttribute('x', cx); texto.setAttribute('y', '-2.5'); texto.setAttribute('text-anchor', 'middle');
-  texto.setAttribute('class', 'hemi__176');
-  texto.textContent = String(MAYORIA);
-  svg.appendChild(texto);
-
-  return (escanos) => {
-    const todo = conResto(escanos);
-    let i = 0;
-    for (const id of ORDEN_HEMICICLO) {
-      for (let k = 0; k < Math.max(0, todo[id] || 0) && i < TOTAL; k++, i++) nodos[i].style.fill = `var(--c-${id})`;
-    }
-    for (; i < TOTAL; i++) nodos[i].style.fill = 'var(--c-resto)';
-  };
-}
-const pintarMio = crearHemiciclo($('hemi-mio'));
-const pintarResultado = crearHemiciclo($('hemi-resultado'));
-
-/* ---------- Formulario ---------- */
-const entradas = {};
-function filaPartido(p) {
-  const fila = el('div', 'fila');
-  const nombre = el('label', 'fila__nombre');
-  nombre.htmlFor = 'esc-' + p.id;
-  const punto = el('span', 'punto');
-  punto.style.background = `var(--c-${p.id})`;
-  nombre.append(punto, el('span', '', p.nombre));
-  const paso = el('div', 'paso');
-  const menos = el('button', '', '−');
-  menos.type = 'button';
-  menos.setAttribute('aria-label', `Un escaño menos para ${p.nombre}`);
-  const input = el('input');
-  input.id = 'esc-' + p.id;
-  input.type = 'text';
-  input.inputMode = 'numeric';
-  input.maxLength = 3;
-  input.autocomplete = 'off';
-  input.placeholder = '0';
-  const mas = el('button', '', '+');
-  mas.type = 'button';
-  mas.setAttribute('aria-label', `Un escaño más para ${p.nombre}`);
-  menos.addEventListener('click', () => { input.value = entero(input.value) - 1 < 0 ? 0 : entero(input.value) - 1; alCambiar(); });
-  mas.addEventListener('click', () => { input.value = entero(input.value + '') + 1 > TOTAL ? TOTAL : entero(input.value) + 1; alCambiar(); });
-  input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, ''); alCambiar(); });
-  paso.append(menos, input, mas);
-  fila.append(nombre, paso);
-  entradas[p.id] = input;
-  return fila;
-}
-const filas = $('filas');
-PARTIDOS.forEach((p) => filas.append(filaPartido(p)));
-const filaResto = el('div', 'fila fila--resto');
-filaResto.append(el('span', '', 'Resto de partidos (se calcula solo)'), el('output', '', String(TOTAL)));
-filas.append(filaResto);
-
-const leerEscanos = () => Object.fromEntries(IDS.map((id) => [id, entero(entradas[id].value)]));
-const quienElegido = () => document.querySelector('input[name="quien"]:checked')?.value || '';
-
-function alCambiar() {
-  cancelarConfirmacion();
-  const esc = leerEscanos();
-  const resto = conResto(esc).resto;
-  const pasado = resto < 0;
-  $('hemi-mio-caja').classList.toggle('hemi--pasado', pasado);
-  $('resto-n').textContent = pasado ? '+' + -resto : String(resto);
-  $('resto-t').textContent = pasado ? 'escaños de más: solo hay 350' : 'para el resto de partidos';
-  filaResto.lastChild.textContent = pasado ? '0' : String(resto);
-  pintarMio(pasado ? {} : esc);
-  avisar('');
-}
-
-function avisar(texto) {
-  $('aviso').textContent = texto;
-  $('aviso').hidden = !texto;
-}
-function cancelarConfirmacion() {
-  $('confirmar').hidden = true;
-  $('acciones').hidden = false;
-}
-
-function comprobar() {
-  const quien = quienElegido();
-  if (!quien) return 'Elige primero quién eres.';
-  const esc = leerEscanos();
-  const suma = IDS.reduce((s, id) => s + esc[id], 0);
-  if (suma === 0) return 'Reparte algún escaño antes de guardar.';
-  if (suma > TOTAL) return `Has repartido ${suma} escaños y solo hay ${TOTAL}. Quita ${suma - TOTAL}.`;
-  const part = decimal($('participacion').value);
-  if (Number.isNaN(part) || part <= 0 || part > 100) return 'Escribe la participación: un porcentaje entre 0 y 100, por ejemplo 68,5.';
-  return '';
-}
-
-$('formulario').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const error = comprobar();
-  if (error) return avisar(error);
-  const persona = estado.personas.find((p) => p.slug === quienElegido());
-  $('confirmar-texto').textContent = `Vas a guardar la porra de ${persona.nombre}. Una vez guardada no se puede cambiar.`;
-  $('acciones').hidden = true;
-  $('confirmar').hidden = false;
-  $('confirmar-si').focus();
-});
-$('confirmar-no').addEventListener('click', cancelarConfirmacion);
-$('participacion').addEventListener('input', () => { cancelarConfirmacion(); avisar(''); });
-
-$('confirmar-si').addEventListener('click', async () => {
-  if (enviando) return;
-  const error = comprobar();
-  if (error) { cancelarConfirmacion(); return avisar(error); }
-  enviando = true;
-  $('confirmar-si').disabled = true;
-  try {
-    const r = await llamar('POST', '/api/porras', {
-      quien: quienElegido(),
-      escanos: leerEscanos(),
-      participacion: decimal($('participacion').value),
-    });
-    $('hecho').textContent = `Porra de ${r.nombre} guardada. Ya no se puede cambiar.`;
-    $('hecho').hidden = false;
-    IDS.forEach((id) => { entradas[id].value = ''; });
-    $('participacion').value = '';
-    document.querySelectorAll('input[name="quien"]').forEach((i) => { i.checked = false; });
-    alCambiar();
-    await cargar();
-    $('apuesta').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  } catch (err) {
-    cancelarConfirmacion();
-    avisar(err.message);
-    cargar();
-  } finally {
-    enviando = false;
-    $('confirmar-si').disabled = false;
-  }
-});
-
-/* ---------- Servidor ---------- */
-async function llamar(metodo, ruta, cuerpo, conClave) {
-  const cabeceras = {};
-  if (cuerpo) cabeceras['content-type'] = 'application/json';
-  if (conClave) cabeceras['x-clave'] = clave;
+/* ---------- Servidor (hoja de Google) ---------- */
+async function pedir(opciones) {
+  if (!API) throw new Error('La porra todavía no está conectada a su hoja de Google. Falta pegar la URL en la página.');
   let res;
   try {
-    res = await fetch(API + ruta, { method: metodo, headers: cabeceras, body: cuerpo ? JSON.stringify(cuerpo) : undefined, cache: 'no-store' });
+    res = await fetch(API, { cache: 'no-store', redirect: 'follow', ...opciones });
   } catch {
     throw new Error('No hay conexión con la porra. Comprueba internet y vuelve a intentarlo.');
   }
-  const datos = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const e = new Error(datos.error || 'No se ha podido completar. Prueba otra vez.');
-    e.status = res.status;
-    throw e;
-  }
+  const datos = await res.json().catch(() => null);
+  if (!datos) throw new Error('La porra no ha respondido bien. Prueba otra vez en un momento.');
+  if (!datos.ok) throw new Error(datos.error || 'No se ha podido completar. Prueba otra vez.');
   return datos;
 }
+// Se envía como texto plano para que el navegador no haga una consulta previa que Apps Script no atiende.
+const enviar = (accion, datos, conClave) =>
+  pedir({ method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, ...datos, ...(conClave ? { clave } : {}) }) });
 
+let cargando = false;
 async function cargar() {
+  if (cargando) return;
+  cargando = true;
   try {
-    estado = await llamar('GET', '/api/estado');
+    estado = await pedir({});
     desfase = estado.ahora - Date.now();
     $('sin-conexion').hidden = true;
     pintar();
-  } catch {
+  } catch (err) {
+    $('sin-conexion').textContent = err.message + (API ? ' Se reintenta sola en unos segundos.' : '');
     $('sin-conexion').hidden = false;
     if (!estado) $('recuento').textContent = 'Sin conexión';
+  } finally {
+    cargando = false;
   }
 }
 
-/* ---------- Pintar ---------- */
-const cerrada = () => estado && Date.now() + desfase >= estado.cierre;
-
+/* ---------- Cuenta atrás ---------- */
 const dos = (n) => String(n).padStart(2, '0');
 function pintarCierre() {
   const ahora = Date.now() + desfase;
-
-  // Contador principal: cuánto falta para conocer al ganador (domingo, sobre las 22:00).
   const faltaGanador = HORA_GANADOR - ahora;
   if (estado?.resultado) {
     $('ganador-cuando').textContent = 'Escrutinio publicado';
@@ -647,8 +376,6 @@ function pintarCierre() {
     $('ganador-cuando').textContent = 'El ganador se sabrá el domingo sobre las 22:00';
     $('ganador-falta').textContent = (d ? `${d} d ` : '') + `${dos(h)} h ${dos(m)} min ${dos(s % 60)} s`;
   }
-
-  // Línea secundaria: cierre de apuestas (domingo 20:00, con los colegios).
   const faltaCierre = CIERRE_APUESTAS() - ahora;
   if (faltaCierre <= 0) {
     $('cierre-apuestas').textContent = 'Apuestas cerradas desde las 20:00 del domingo';
@@ -660,133 +387,204 @@ function pintarCierre() {
   }
 }
 
-function pintarChips() {
-  const elegido = quienElegido();
-  const chips = $('chips');
-  chips.replaceChildren();
-  for (const p of estado.personas) {
-    const chip = el('label', 'chip');
-    const input = el('input');
-    input.type = 'radio';
-    input.name = 'quien';
-    input.value = p.slug;
-    input.disabled = !!p.porra;
-    input.checked = !p.porra && p.slug === elegido;
-    input.addEventListener('change', () => { cancelarConfirmacion(); avisar(''); $('hecho').hidden = true; });
-    const texto = el('span', '', p.nombre);
-    if (p.porra) texto.title = 'Ya ha guardado su porra';
-    chip.append(input, texto);
-    chips.append(chip);
-  }
-}
-
-function pintarFormulario() {
-  const pendientes = estado.personas.filter((p) => !p.porra).length;
-  const abierto = !cerrada() && pendientes > 0;
-  $('formulario').hidden = !abierto;
-  const nota = $('apuesta-estado');
-  nota.hidden = abierto;
-  if (cerrada()) nota.textContent = 'La porra se cerró el domingo a las 20:00, con los colegios. Ya no se admiten apuestas.';
-  else if (!pendientes) nota.textContent = 'Todo el clan ha apostado. Ya solo queda esperar al escrutinio.';
-  if (abierto) pintarChips();
-}
-
-function cifra(id, n, real) {
-  const li = el('li');
-  const punto = el('span', 'punto');
-  punto.style.background = `var(--c-${id})`;
-  li.append(punto, document.createTextNode(NOMBRES[id] + ' '), el('b', '', String(n)));
-  if (real != null && id !== 'resto') {
-    const dif = n - real;
-    li.append(el('small', '', dif === 0 ? 'clavado' : (dif > 0 ? '+' : '−') + Math.abs(dif)));
-  }
-  return li;
-}
-
-function barraDe(escanos) {
-  const todo = conResto(escanos);
-  const barra = el('div', 'barra');
-  barra.setAttribute('role', 'img');
-  barra.setAttribute('aria-label', ORDEN_HEMICICLO.map((id) => `${NOMBRES[id]} ${todo[id]}`).join(', '));
-  for (const id of ORDEN_HEMICICLO) {
-    if (todo[id] <= 0) continue;
-    const seg = el('i');
-    seg.style.width = (todo[id] / TOTAL) * 100 + '%';
-    seg.style.background = `var(--c-${id})`;
-    seg.title = `${NOMBRES[id]}: ${todo[id]}`;
-    barra.append(seg);
-  }
-  return barra;
-}
-
+/* ---------- Caja de cada miembro ---------- */
 const hora = new Intl.DateTimeFormat('es-ES', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
+
+// Caja abierta: los cuatro partidos con sus botones y «Guardar porra».
+function cajaAbierta(li, p) {
+  const entradas = {};
+  const filas = el('div', 'filas');
+  const resto = el('p', 'resto');
+  const aviso = el('p', 'aviso aviso--error');
+  aviso.setAttribute('role', 'alert');
+  aviso.hidden = true;
+
+  const leer = () => Object.fromEntries(IDS.map((id) => [id, entero(entradas[id].value)]));
+  const avisar = (t) => { aviso.textContent = t; aviso.hidden = !t; };
+  const alCambiar = () => {
+    const suma = IDS.reduce((s, id) => s + entero(entradas[id].value), 0);
+    resto.classList.toggle('resto--pasado', suma > TOTAL);
+    resto.textContent = suma > TOTAL
+      ? `Te pasas por ${suma - TOTAL}: solo hay ${TOTAL} escaños.`
+      : `Quedan ${TOTAL - suma} escaños para el resto de partidos.`;
+    avisar('');
+    confirmar.hidden = true;
+    acciones.hidden = false;
+  };
+
+  for (const partido of PARTIDOS) {
+    const fila = el('div', 'fila');
+    const nombre = el('label', 'fila__nombre');
+    const input = el('input');
+    input.id = `esc-${p.slug}-${partido.id}`;
+    input.type = 'text';
+    input.inputMode = 'numeric';
+    input.maxLength = 3;
+    input.autocomplete = 'off';
+    input.placeholder = '0';
+    nombre.htmlFor = input.id;
+    nombre.append(punto(partido.id), el('span', '', partido.nombre));
+    const menos = el('button', '', '−');
+    menos.type = 'button';
+    menos.setAttribute('aria-label', `Un escaño menos para ${partido.nombre} en la porra de ${p.nombre}`);
+    const mas = el('button', '', '+');
+    mas.type = 'button';
+    mas.setAttribute('aria-label', `Un escaño más para ${partido.nombre} en la porra de ${p.nombre}`);
+    menos.addEventListener('click', () => { input.value = Math.max(0, entero(input.value) - 1); alCambiar(); });
+    mas.addEventListener('click', () => { input.value = Math.min(TOTAL, entero(input.value) + 1); alCambiar(); });
+    input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, ''); alCambiar(); });
+    const paso = el('div', 'paso');
+    paso.append(menos, input, mas);
+    fila.append(nombre, paso);
+    filas.append(fila);
+    entradas[partido.id] = input;
+  }
+
+  const acciones = el('div', 'botones');
+  const guardar = el('button', 'btn btn--oro', 'Guardar porra');
+  guardar.type = 'button';
+  acciones.append(guardar);
+
+  const confirmar = el('div', 'confirmar');
+  confirmar.hidden = true;
+  const botones = el('div', 'botones');
+  const si = el('button', 'btn btn--oro', 'Sí, guardar y cerrar');
+  si.type = 'button';
+  const no = el('button', 'btn', 'Seguir editando');
+  no.type = 'button';
+  botones.append(si, no);
+  confirmar.append(el('p', '', `Vas a guardar la porra de ${p.nombre}. Una vez guardada no se puede cambiar.`), botones);
+
+  const comprobar = () => {
+    const suma = IDS.reduce((s, id) => s + entero(entradas[id].value), 0);
+    if (suma === 0) return 'Reparte algún escaño antes de guardar.';
+    if (suma > TOTAL) return `Has repartido ${suma} escaños y solo hay ${TOTAL}. Quita ${suma - TOTAL}.`;
+    return '';
+  };
+  guardar.addEventListener('click', () => {
+    const error = comprobar();
+    if (error) return avisar(error);
+    acciones.hidden = true;
+    confirmar.hidden = false;
+    si.focus();
+  });
+  no.addEventListener('click', () => { confirmar.hidden = true; acciones.hidden = false; });
+  si.addEventListener('click', async () => {
+    const error = comprobar();
+    if (error) { alCambiar(); return avisar(error); }
+    si.disabled = no.disabled = true;
+    si.textContent = 'Guardando…';
+    try {
+      await enviar('guardar', { quien: p.slug, escanos: leer() });
+      await cargar();
+    } catch (err) {
+      si.disabled = no.disabled = false;
+      si.textContent = 'Sí, guardar y cerrar';
+      confirmar.hidden = true;
+      acciones.hidden = false;
+      avisar(err.message);
+      cargar();
+    }
+  });
+
+  const cab = el('div', 'persona__cab');
+  cab.append(el('span', 'persona__nombre', p.nombre));
+  li.append(cab, filas, resto, aviso, acciones, confirmar);
+  alCambiar();
+}
+
+// Caja cerrada: la porra guardada, solo para leer.
+function cajaGuardada(li, p, fila) {
+  const res = estado.resultado;
+  const cab = el('div', 'persona__cab');
+  if (fila?.puesto) cab.append(el('span', 'puesto', fila.puesto + 'º'));
+  cab.append(el('span', 'persona__nombre', p.nombre));
+  const fin = el('span', 'persona__fin');
+  if (fila?.fallos != null) fin.append(el('span', 'fallos', fila.fallos === 1 ? '1 fallo' : `${fila.fallos} fallos`));
+  else fin.append(el('span', 'sello', 'Guardada'));
+  if (clave) {
+    const borrar = el('button', 'btn btn--mini btn--peligro', 'Borrar');
+    borrar.type = 'button';
+    borrar.addEventListener('click', () => borrarPorra(p, borrar));
+    fin.append(borrar);
+  }
+  cab.append(fin);
+
+  const filas = el('div', 'filas');
+  for (const partido of PARTIDOS) {
+    const f = el('div', 'fila fila--fija');
+    const nombre = el('span', 'fila__nombre');
+    nombre.append(punto(partido.id), el('span', '', partido.nombre));
+    const valor = el('span', 'fila__valor');
+    const n = p.porra.escanos[partido.id];
+    if (res) {
+      const dif = n - res.escanos[partido.id];
+      valor.append(el('small', '', dif === 0 ? 'clavado' : (dif > 0 ? '+' : '−') + Math.abs(dif)));
+    }
+    valor.append(el('b', '', String(n)));
+    f.append(nombre, valor);
+    filas.append(f);
+  }
+  li.classList.toggle('persona--primera', fila?.puesto === 1);
+  li.append(cab, filas, el('p', 'persona__meta', `Guardada el ${hora.format(p.porra.creada)}. Ya no se puede cambiar.`));
+}
+
+function cajaSinApuesta(li, p) {
+  const cab = el('div', 'persona__cab');
+  const fin = el('span', 'persona__fin');
+  fin.append(el('span', 'sello sello--gris', 'No apostó'));
+  cab.append(el('span', 'persona__nombre', p.nombre), fin);
+  li.append(cab);
+}
 
 function clasificar() {
   const res = estado.resultado;
-  const hechas = estado.personas.filter((p) => p.porra);
-  const pendientes = estado.personas.filter((p) => !p.porra);
-  if (!res) return { filas: estado.personas.map((p) => ({ p })), ganadores: [] };
-  const filas = hechas
-    .map((p) => ({ p, fallos: fallosDe(p.porra, res), dif: Math.round(Math.abs(p.porra.participacion - res.participacion) * 10) / 10 }))
-    .sort((a, b) => a.fallos - b.fallos || a.dif - b.dif || a.p.porra.creada - b.p.porra.creada);
-  filas.forEach((f, i) => {
-    const ant = filas[i - 1];
-    f.puesto = ant && ant.fallos === f.fallos && ant.dif === f.dif ? ant.puesto : i + 1;
-  });
-  return { filas: [...filas, ...pendientes.map((p) => ({ p }))], ganadores: filas.filter((f) => f.puesto === 1) };
+  if (!res) return { orden: estado.personas.map((p) => ({ p })), ganadores: [] };
+  const hechas = estado.personas
+    .filter((p) => p.porra)
+    .map((p) => ({ p, fallos: fallosDe(p.porra, res) }))
+    .sort((a, b) => a.fallos - b.fallos);
+  hechas.forEach((f, i) => { f.puesto = i && hechas[i - 1].fallos === f.fallos ? hechas[i - 1].puesto : i + 1; });
+  const pendientes = estado.personas.filter((p) => !p.porra).map((p) => ({ p }));
+  return { orden: [...hechas, ...pendientes], ganadores: hechas.filter((f) => f.puesto === 1) };
 }
 
+// Cada caja solo se vuelve a dibujar cuando cambia su situación, para no borrar lo que alguien está escribiendo.
+const cajas = new Map();
 function pintarClan() {
-  const res = estado.resultado;
-  const { filas: lista, ganadores } = clasificar();
+  const { orden, ganadores } = clasificar();
   const hechas = estado.personas.filter((p) => p.porra).length;
   $('recuento').textContent = `${hechas} de ${estado.personas.length} han apostado`;
 
   const ol = $('personas');
-  ol.replaceChildren();
-  for (const f of lista) {
-    const { p } = f;
-    if (!p.porra) {
-      const li = el('li', 'persona persona--pendiente');
-      li.append(el('span', 'persona__nombre', p.nombre), el('span', 'persona__meta', cerrada() ? 'No apostó' : 'Aún no ha apostado'));
-      ol.append(li);
-      continue;
+  for (const fila of orden) {
+    const { p } = fila;
+    const firma = JSON.stringify([p.porra, p.porra ? estado.resultado : null, fila.puesto ?? 0, !p.porra && cerrada(), !!clave && !!p.porra]);
+    let li = cajas.get(p.slug);
+    if (!li) { li = el('li', 'persona'); cajas.set(p.slug, li); }
+    if (li.dataset.firma !== firma) {
+      li.dataset.firma = firma;
+      li.className = 'persona';
+      li.replaceChildren();
+      if (p.porra) cajaGuardada(li, p, fila);
+      else if (cerrada()) cajaSinApuesta(li, p);
+      else cajaAbierta(li, p);
     }
-    const li = el('li', 'persona' + (f.puesto === 1 ? ' persona--primera' : ''));
-    const cab = el('div', 'persona__cab');
-    if (f.puesto) cab.append(el('span', 'puesto', f.puesto + 'º'));
-    cab.append(el('span', 'persona__nombre', p.nombre), el('span', 'persona__meta', 'Guardada el ' + hora.format(p.porra.creada)));
-    const fin = el('span', 'persona__fin');
-    if (f.fallos != null) fin.append(el('span', 'fallos', f.fallos === 1 ? '1 fallo' : `${f.fallos} fallos`));
-    if (clave) {
-      const borrar = el('button', 'btn btn--mini btn--peligro', 'Borrar');
-      borrar.type = 'button';
-      borrar.addEventListener('click', () => borrarPorra(p, borrar));
-      fin.append(borrar);
-    }
-    if (fin.childNodes.length) cab.append(fin);
-    const todo = conResto(p.porra.escanos);
-    const cifras = el('ul', 'cifras');
-    for (const id of IDS) cifras.append(cifra(id, todo[id], res ? res.escanos[id] : null));
-    cifras.append(cifra('resto', todo.resto, null));
-    const part = el('li');
-    part.append(document.createTextNode('Participación '), el('b', '', pct(p.porra.participacion)));
-    cifras.append(part);
-    li.append(cab, barraDe(p.porra.escanos), cifras);
-    ol.append(li);
   }
+  const deseado = orden.map((f) => cajas.get(f.p.slug));
+  if (deseado.some((li, i) => ol.children[i] !== li)) ol.replaceChildren(...deseado);
 
   // Resultado oficial
+  const res = estado.resultado;
   $('resultado').hidden = !res;
   if (res) {
-    pintarResultado(res.escanos);
-    const todo = conResto(res.escanos);
     const ul = $('resultado-cifras');
     ul.replaceChildren();
-    for (const id of [...IDS, 'resto']) ul.append(cifra(id, todo[id], null));
-    const part = el('li');
-    part.append(document.createTextNode('Participación '), el('b', '', pct(res.participacion)));
-    ul.append(part);
+    for (const id of IDS) {
+      const li = el('li');
+      li.append(punto(id), document.createTextNode(NOMBRES[id]), el('b', '', String(res.escanos[id])));
+      ul.append(li);
+    }
     const g = $('ganador');
     if (!ganadores.length) g.textContent = 'Nadie llegó a apostar.';
     else {
@@ -824,26 +622,24 @@ function pintarReparto() {
 
 function pintar() {
   pintarCierre();
-  pintarFormulario();
   pintarClan();
   pintarReparto();
 }
 
 /* ---------- Organizador ---------- */
 const orgEntradas = {};
-[...PARTIDOS, { id: 'participacion', nombre: 'Participación (%)' }].forEach((p) => {
+PARTIDOS.forEach((p) => {
   const label = el('label', '', p.nombre);
   const input = el('input');
   input.id = 'org-' + p.id;
   input.type = 'text';
-  input.inputMode = p.id === 'participacion' ? 'decimal' : 'numeric';
+  input.inputMode = 'numeric';
   input.autocomplete = 'off';
   label.htmlFor = input.id;
   label.append(input);
   $('org-campos').append(label);
   orgEntradas[p.id] = input;
 });
-
 function orgAviso(texto) {
   $('org-aviso').textContent = texto;
   $('org-aviso').hidden = !texto;
@@ -857,14 +653,11 @@ $('org-entrada').addEventListener('submit', async (e) => {
   e.preventDefault();
   clave = $('org-clave').value.trim();
   try {
-    await llamar('POST', '/api/organizador/comprobar', null, true);
+    await enviar('comprobar', {}, true);
     guardado.poner('cg-clave', clave);
     $('org-clave').value = '';
     orgAviso('');
-    if (estado?.resultado) {
-      IDS.forEach((id) => { orgEntradas[id].value = estado.resultado.escanos[id]; });
-      orgEntradas.participacion.value = String(estado.resultado.participacion).replace('.', ',');
-    }
+    if (estado?.resultado) IDS.forEach((id) => { orgEntradas[id].value = estado.resultado.escanos[id]; });
   } catch (err) {
     clave = '';
     orgAviso(err.message);
@@ -874,19 +667,18 @@ $('org-entrada').addEventListener('submit', async (e) => {
 });
 $('org-dentro').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (IDS.some((id) => orgEntradas[id].value.trim() === '')) return orgAviso('Rellena los escaños de los cuatro partidos.');
   const escanos = Object.fromEntries(IDS.map((id) => [id, entero(orgEntradas[id].value)]));
-  const participacion = decimal(orgEntradas.participacion.value);
   if (IDS.reduce((s, id) => s + escanos[id], 0) > TOTAL) return orgAviso('Los cuatro partidos suman más de 350 escaños.');
-  if (Number.isNaN(participacion) || participacion <= 0 || participacion > 100) return orgAviso('Escribe la participación, por ejemplo 68,5.');
   try {
-    await llamar('PUT', '/api/organizador/resultado', { escanos, participacion }, true);
+    await enviar('resultado', { escanos }, true);
     orgAviso('');
     await cargar();
     $('resultado').scrollIntoView({ behavior: 'smooth' });
   } catch (err) { orgAviso(err.message); }
 });
 $('org-quitar').addEventListener('click', async () => {
-  try { await llamar('DELETE', '/api/organizador/resultado', null, true); orgAviso(''); await cargar(); }
+  try { await enviar('quitar-resultado', {}, true); orgAviso(''); await cargar(); }
   catch (err) { orgAviso(err.message); }
 });
 $('org-salir').addEventListener('click', () => {
@@ -903,19 +695,18 @@ async function borrarPorra(persona, boton) {
     setTimeout(() => { boton.dataset.seguro = ''; boton.textContent = 'Borrar'; }, 4000);
     return;
   }
-  try { await llamar('DELETE', '/api/organizador/porras/' + persona.slug, null, true); await cargar(); }
+  try { await enviar('borrar', { quien: persona.slug }, true); await cargar(); }
   catch (err) { orgAviso(err.message); $('organizador').scrollIntoView({ behavior: 'smooth' }); }
 }
 window.addEventListener('hashchange', pintarOrganizador);
 
 /* ---------- Arranque ---------- */
-alCambiar();
 pintarOrganizador();
 pintarCierre();
 cargar();
-setInterval(() => { if (!document.hidden) cargar(); }, 15000);
-setInterval(() => { pintarCierre(); if (estado && cerrada() && !$('formulario').hidden) pintar(); }, 1000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) cargar(); });
+setInterval(() => { if (!document.hidden && API) cargar(); }, 20000);
+setInterval(() => { pintarCierre(); if (estado) pintarClan(); }, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && API) cargar(); });
 </script>
 </body>
 </html>

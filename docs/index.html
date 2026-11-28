@@ -207,6 +207,10 @@ h2 { font: 800 1.45rem/1.1 var(--display); letter-spacing: -0.01em; text-wrap: b
 .btn--oro:hover { filter: brightness(1.05); }
 .btn--peligro { color: var(--error); }
 .btn--mini { min-height: 34px; padding: 6px 12px; font-size: 0.85rem; }
+.btn--ver { width: 100%; min-height: 44px; background: var(--hueco); }
+.btn--ver::after { content: " ▾"; }
+.btn--ver[aria-expanded="true"]::after { content: " ▴"; }
+.voto { gap: 12px; }
 .btn:disabled { opacity: 0.55; cursor: default; }
 .botones { display: flex; flex-wrap: wrap; gap: 10px; }
 .botones .btn { flex: 1 1 140px; }
@@ -632,6 +636,9 @@ function cajaAbierta(li, p) {
   alCambiar();
 }
 
+// Qué votos tiene desplegados quien mira la página (se conserva aunque la caja se vuelva a dibujar).
+const votosAbiertos = new Set();
+
 // Caja cerrada: la porra guardada, solo para leer.
 function cajaGuardada(li, p, fila) {
   const res = estado.resultado;
@@ -665,7 +672,27 @@ function cajaGuardada(li, p, fila) {
     filas.append(f);
   }
   li.classList.toggle('persona--primera', fila?.puesto === 1);
-  li.append(cab, filas, el('p', 'persona__meta', `Guardada el ${hora.format(p.porra.creada)}. Ya no se puede cambiar.`));
+
+  // El voto va plegado: «Ver voto» lo despliega tal cual y «Ocultar voto» lo vuelve a plegar.
+  const detalle = el('div', 'pila voto');
+  detalle.id = `voto-${p.slug}`;
+  detalle.append(filas, el('p', 'persona__meta', `Guardada el ${hora.format(p.porra.creada)}. Ya no se puede cambiar.`));
+  const ver = el('button', 'btn btn--ver');
+  ver.type = 'button';
+  ver.setAttribute('aria-controls', detalle.id);
+  const poner = (abierta) => {
+    detalle.hidden = !abierta;
+    ver.textContent = abierta ? 'Ocultar voto' : 'Ver voto';
+    ver.setAttribute('aria-expanded', String(abierta));
+    ver.setAttribute('aria-label', `${abierta ? 'Ocultar' : 'Ver'} el voto de ${p.nombre}`);
+  };
+  ver.addEventListener('click', () => {
+    const abierta = !votosAbiertos.has(p.slug);
+    if (abierta) votosAbiertos.add(p.slug); else votosAbiertos.delete(p.slug);
+    poner(abierta);
+  });
+  poner(votosAbiertos.has(p.slug));
+  li.append(cab, ver, detalle);
 }
 
 function cajaSinApuesta(li, p) {

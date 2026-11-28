@@ -42,7 +42,7 @@
   --c-vox: #5cb531;
   --c-pp: #1f8ad6;
   --c-psoe: #e1232b;
-  --c-frente: #c2327f;
+  --c-frente: #f2661d;
   --display: "Bricolage Grotesque", "Arial Narrow", "Helvetica Neue", system-ui, sans-serif;
   --texto: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --radio: 10px;
@@ -60,7 +60,6 @@
     --oro-texto: #f3c14e;
     --error: #ff8387;
     --ok: #62d49b;
-    --c-frente: #e0559e;
   }
 }
 
@@ -152,7 +151,11 @@ h2 { font: 800 1.45rem/1.1 var(--display); letter-spacing: -0.01em; text-wrap: b
   padding: 6px 6px 6px 12px; border: 1px solid var(--linea); border-radius: 8px; background: var(--hueco);
 }
 .fila__nombre { display: flex; align-items: center; gap: 10px; font-weight: 600; min-width: 0; }
-.punto { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.logo {
+  width: 46px; height: 30px; padding: 4px; flex: none; display: grid; place-items: center;
+  background: #ffffff; border: 1px solid var(--linea); border-radius: 6px;
+}
+.logo img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
 .paso { display: flex; align-items: center; gap: 4px; }
 .paso button {
   width: 46px; height: 46px; border-radius: 8px; border: 1px solid var(--linea); background: var(--panel);
@@ -209,8 +212,7 @@ h2 { font: 800 1.45rem/1.1 var(--display); letter-spacing: -0.01em; text-wrap: b
 .cifras b { font: 800 1.3rem/1 var(--display); font-variant-numeric: tabular-nums; }
 
 .reparto { display: flex; flex-direction: column; gap: 10px; }
-.reparto li { display: grid; grid-template-columns: minmax(96px, 150px) minmax(0, 1fr) minmax(56px, auto); align-items: center; gap: 12px; }
-.reparto__nombre { font-weight: 600; }
+.reparto li { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(56px, auto); align-items: center; gap: 12px; }
 .reparto__pista { height: 22px; border-radius: 4px; background: var(--hueco); overflow: hidden; }
 .reparto__pista i { display: block; height: 100%; border-radius: 0 4px 4px 0; transition: width 0.3s ease; }
 .reparto__n { font: 800 1.5rem/1 var(--display); font-variant-numeric: tabular-nums; text-align: right; }
@@ -341,7 +343,17 @@ let clave = guardado.leer('cg-clave') || '';
 const entero = (v) => Math.min(TOTAL, Math.max(0, parseInt(String(v).replace(/\D/g, ''), 10) || 0));
 const fallosDe = (porra, res) => IDS.reduce((s, id) => s + Math.abs(porra.escanos[id] - res.escanos[id]), 0);
 const cerrada = () => Date.now() + desfase >= CIERRE_APUESTAS();
-const punto = (id) => { const p = el('span', 'punto'); p.style.background = `var(--c-${id})`; return p; };
+// Logo del partido sobre una ficha blanca (se ve igual en claro y en oscuro).
+// Si el nombre va escrito al lado, el logo es decorativo; si va solo, lleva el nombre como texto alternativo.
+const logo = (id, conNombre) => {
+  const ficha = el('span', 'logo');
+  const img = el('img');
+  img.src = `logos/${id}.png`;
+  img.alt = conNombre ? '' : NOMBRES[id];
+  img.decoding = 'async';
+  ficha.append(img);
+  return ficha;
+};
 
 /* ---------- Servidor (hoja de Google) ---------- */
 async function pedir(opciones) {
@@ -433,7 +445,7 @@ function cajaAbierta(li, p) {
     input.autocomplete = 'off';
     input.placeholder = '0';
     nombre.htmlFor = input.id;
-    nombre.append(punto(partido.id), el('span', '', partido.nombre));
+    nombre.append(logo(partido.id, true), el('span', '', partido.nombre));
     const menos = el('button', '', '−');
     menos.type = 'button';
     menos.setAttribute('aria-label', `Un escaño menos para ${partido.nombre} en la porra de ${p.nombre}`);
@@ -524,7 +536,7 @@ function cajaGuardada(li, p, fila) {
   for (const partido of PARTIDOS) {
     const f = el('div', 'fila fila--fija');
     const nombre = el('span', 'fila__nombre');
-    nombre.append(punto(partido.id), el('span', '', partido.nombre));
+    nombre.append(logo(partido.id, false));
     const valor = el('span', 'fila__valor');
     const n = p.porra.escanos[partido.id];
     if (res) {
@@ -612,7 +624,7 @@ function pintarClan() {
     ul.replaceChildren();
     for (const id of IDS) {
       const li = el('li');
-      li.append(punto(id), document.createTextNode(NOMBRES[id]), el('b', '', String(res.escanos[id])));
+      li.append(logo(id, false), el('b', '', String(res.escanos[id])));
       ul.append(li);
     }
     const g = $('ganador');
@@ -641,7 +653,7 @@ function pintarReparto() {
     relleno.style.width = (sumas[id] / tope) * 100 + '%';
     relleno.style.background = `var(--c-${id})`;
     pista.append(relleno);
-    li.append(el('span', 'reparto__nombre', NOMBRES[id]), pista, el('span', 'reparto__n', sumas[id].toLocaleString('es-ES')));
+    li.append(logo(id, false), pista, el('span', 'reparto__n', sumas[id].toLocaleString('es-ES')));
     ul.append(li);
   }
   const total = Object.values(sumas).reduce((a, b) => a + b, 0);

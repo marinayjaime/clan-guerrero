@@ -285,7 +285,7 @@ h2 { font: 800 1.45rem/1.1 var(--display); letter-spacing: -0.01em; text-wrap: b
     <p class="sub">Toca tu nombre para ir a tu caja y reparte escaños entre Vox, PP, PSOE y Frente Amplio (hay 350 en total). Al guardar, tu porra queda cerrada y nadie puede cambiarla, tú tampoco.</p>
     <nav class="atajos" id="atajos" aria-label="Ir a la caja de cada miembro"></nav>
     <p class="aviso aviso--error" id="sin-conexion" hidden></p>
-    <ol class="personas" id="personas"></ol>
+    <ol class="personas" id="personas"><li class="persona"><span class="persona__meta">Cargando las cajas del clan…</span></li></ol>
   </section>
 
   <section class="panel" id="reparto" aria-labelledby="t-reparto">
@@ -375,11 +375,16 @@ const logo = (id, conNombre) => {
 /* ---------- Servidor (hoja de Google) ---------- */
 async function pedir(opciones) {
   if (!API) throw new Error('La porra todavía no está conectada a su hoja de Google. Falta pegar la URL en la página.');
+  // Si la hoja tarda más de 15 s se corta la petición, para que la página no se quede esperando para siempre.
+  const corte = new AbortController();
+  const reloj = setTimeout(() => corte.abort(), 15000);
   let res;
   try {
-    res = await fetch(API, { cache: 'no-store', redirect: 'follow', ...opciones });
+    res = await fetch(API, { cache: 'no-store', redirect: 'follow', signal: corte.signal, ...opciones });
   } catch {
     throw new Error('No hay conexión con la porra. Comprueba internet y vuelve a intentarlo.');
+  } finally {
+    clearTimeout(reloj);
   }
   const datos = await res.json().catch(() => null);
   if (!datos) throw new Error('La porra no ha respondido bien. Prueba otra vez en un momento.');
@@ -391,20 +396,42 @@ const enviar = (accion, datos, conClave) =>
   pedir({ method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ accion, ...datos, ...(conClave ? { clave } : {}) }) });
 
 let cargando = false;
+let reintento = 0;
 async function cargar() {
   if (cargando) return;
   cargando = true;
+  clearTimeout(reintento);
+  let nuevo = null;
   try {
-    estado = await pedir({});
-    desfase = estado.ahora - Date.now();
-    $('sin-conexion').hidden = true;
-    pintar();
+    nuevo = await pedir({});
   } catch (err) {
     $('sin-conexion').textContent = err.message + (API ? ' Se reintenta sola en unos segundos.' : '');
     $('sin-conexion').hidden = false;
     if (!estado) $('recuento').textContent = 'Sin conexión';
+    if (API) reintento = setTimeout(cargar, 4000); // un fallo suelto no deja la página sin cajas 20 segundos
   } finally {
     cargando = false;
+  }
+  if (!nuevo) return;
+  estado = nuevo;
+  desfase = estado.ahora - Date.now();
+  guardado.poner('cg-estado', JSON.stringify(estado)); // para pintar las cajas al instante en la próxima visita
+  $('sin-conexion').hidden = true;
+  pintar();
+}
+
+// Mientras llega la respuesta de la hoja, se pintan las cajas con lo último que se vio en este móvil.
+function pintarDesdeMemoria() {
+  try {
+    const previo = JSON.parse(guardado.leer('cg-estado') || 'null');
+    if (!previo || !Array.isArray(previo.personas) || previo.personas.length === 0) return;
+    estado = previo;
+    desfase = 0;
+    pintar();
+    $('recuento').textContent += ' · actualizando…';
+  } catch {
+    estado = null;
+    guardado.poner('cg-estado', null);
   }
 }
 
@@ -771,6 +798,7 @@ window.addEventListener('hashchange', pintarOrganizador);
 /* ---------- Arranque ---------- */
 pintarOrganizador();
 pintarCierre();
+pintarDesdeMemoria();
 cargar();
 setInterval(() => { if (!document.hidden && API) cargar(); }, 20000);
 setInterval(() => { pintarCierre(); if (estado) pintarClan(); }, 1000);

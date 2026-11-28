@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#171a3a">
 <title>CLAN GUERRERO · Porra 29N</title>
 <meta name="description" content="La porra del clan para las elecciones generales del 29N. Entra y deja la tuya antes del domingo a las 20:00.">
 <meta property="og:type" content="website">
@@ -109,7 +110,6 @@ button, input { font: inherit; color: inherit; }
 .cierre { text-align: left; }
 .cierre__cuando { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--banda-suave); }
 .cierre__falta { font: 800 clamp(1.7rem, 6vw, 2.3rem)/1.1 var(--display); font-variant-numeric: tabular-nums; color: var(--oro); }
-.cierre__apuestas { font-size: 0.9rem; color: var(--banda-suave); margin-top: 4px; }
 
 /* ---------- Estructura ---------- */
 .cuerpo { display: flex; flex-direction: column; gap: 24px; padding-block: 24px 40px; }
@@ -155,15 +155,30 @@ h2 { font: 800 1.45rem/1.1 var(--display); letter-spacing: -0.01em; text-wrap: b
 .punto { width: 12px; height: 12px; border-radius: 50%; flex: none; }
 .paso { display: flex; align-items: center; gap: 4px; }
 .paso button {
-  width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--linea); background: var(--panel);
-  font-size: 1.25rem; font-weight: 600; line-height: 1; cursor: pointer;
+  width: 46px; height: 46px; border-radius: 8px; border: 1px solid var(--linea); background: var(--panel);
+  font-size: 1.4rem; font-weight: 600; line-height: 1; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
 }
 .paso button:active { background: var(--linea); }
 .paso input {
-  width: 68px; height: 40px; text-align: center; border-radius: 8px; border: 1.5px solid var(--linea);
-  background: var(--panel); font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums;
+  width: 60px; height: 46px; text-align: center; border-radius: 8px; border: 1.5px solid var(--linea);
+  background: var(--panel); font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums;
 }
+.btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .fila--fija { padding: 10px 12px; }
+/* Cajas ya guardadas: los cuatro partidos en dos columnas, para deslizar menos en el móvil. */
+.filas--fijas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.filas--fijas .fila__nombre { gap: 8px; font-size: 0.95rem; }
+.persona { scroll-margin-top: 12px; }
+
+/* Acceso rápido: un botón por miembro que lleva a su caja. */
+.atajos { display: flex; flex-wrap: wrap; gap: 8px; }
+.atajo {
+  min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--linea);
+  background: var(--panel); font-weight: 600; cursor: pointer; white-space: nowrap;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.atajo--hecha { color: var(--ok); border-color: currentColor; background: transparent; }
 .fila__valor { display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
 .fila__valor b { font-size: 1.15rem; }
 .fila__valor small { color: var(--suave); font-size: 0.85rem; }
@@ -233,9 +248,7 @@ h2 { font: 800 1.45rem/1.1 var(--display); letter-spacing: -0.01em; text-wrap: b
   <div class="ancho cabecera__in">
     <div class="cierre">
       <p class="cierre__cuando" id="ganador-cuando">El ganador se sabrá el domingo sobre las 22:00</p>
-      <p class="cierre__falta" id="ganador-falta" role="timer" aria-label="Cuenta atrás hasta conocer al ganador">&nbsp;</p>
-      <p class="cierre__apuestas" id="cierre-apuestas">Las apuestas se cierran el domingo a las 20:00</p>
-    </div>
+      <p class="cierre__falta" id="ganador-falta" role="timer" aria-label="Cuenta atrás hasta conocer al ganador">&nbsp;</p>    </div>
   </div>
 </header>
 
@@ -253,7 +266,8 @@ h2 { font: 800 1.45rem/1.1 var(--display); letter-spacing: -0.01em; text-wrap: b
       <h2 id="t-clan">Las porras del clan</h2>
       <p class="sub" id="recuento">Cargando…</p>
     </div>
-    <p class="sub">Busca tu caja y reparte escaños entre Vox, PP, PSOE y Frente Amplio (hay 350 en total). Al guardar, tu porra queda cerrada y nadie puede cambiarla, tú tampoco.</p>
+    <p class="sub">Toca tu nombre para ir a tu caja y reparte escaños entre Vox, PP, PSOE y Frente Amplio (hay 350 en total). Al guardar, tu porra queda cerrada y nadie puede cambiarla, tú tampoco.</p>
+    <nav class="atajos" id="atajos" aria-label="Ir a la caja de cada miembro"></nav>
     <p class="aviso aviso--error" id="sin-conexion" hidden></p>
     <ol class="personas" id="personas"></ol>
   </section>
@@ -386,15 +400,6 @@ function pintarCierre() {
     $('ganador-cuando').textContent = 'El ganador se sabrá el domingo sobre las 22:00';
     $('ganador-falta').textContent = (d ? `${d} d ` : '') + `${dos(h)} h ${dos(m)} min ${dos(s % 60)} s`;
   }
-  const faltaCierre = CIERRE_APUESTAS() - ahora;
-  if (faltaCierre <= 0) {
-    $('cierre-apuestas').textContent = 'Apuestas cerradas desde las 20:00 del domingo';
-  } else {
-    const min = Math.floor(faltaCierre / 60000);
-    const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
-    const queda = d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : min >= 1 ? `${m} min` : 'menos de un minuto';
-    $('cierre-apuestas').textContent = `Las apuestas se cierran el domingo a las 20:00 · quedan ${queda}`;
-  }
 }
 
 /* ---------- Caja de cada miembro ---------- */
@@ -519,7 +524,7 @@ function cajaGuardada(li, p, fila) {
   }
   cab.append(fin);
 
-  const filas = el('div', 'filas');
+  const filas = el('div', 'filas filas--fijas');
   for (const partido of PARTIDOS) {
     const f = el('div', 'fila fila--fija');
     const nombre = el('span', 'fila__nombre');
@@ -582,6 +587,26 @@ function pintarClan() {
   }
   const deseado = orden.map((f) => cajas.get(f.p.slug));
   if (deseado.some((li, i) => ol.children[i] !== li)) ol.replaceChildren(...deseado);
+
+  // Atajos: un botón por miembro (en el orden del clan) que baja hasta su caja.
+  const firmaAtajos = estado.personas.map((p) => p.slug + (p.porra ? '1' : '0')).join();
+  const atajos = $('atajos');
+  if (atajos.dataset.firma !== firmaAtajos) {
+    atajos.dataset.firma = firmaAtajos;
+    atajos.replaceChildren();
+    for (const p of estado.personas) {
+      const b = el('button', 'atajo' + (p.porra ? ' atajo--hecha' : ''), p.porra ? `${p.nombre} ✓` : p.nombre);
+      b.type = 'button';
+      b.setAttribute('aria-label', p.porra ? `Ver la porra de ${p.nombre}, ya guardada` : `Ir a la caja de ${p.nombre}`);
+      b.addEventListener('click', () => {
+        const caja = cajas.get(p.slug);
+        const suave = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        caja.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'start' });
+        caja.querySelector('input')?.focus({ preventScroll: true });
+      });
+      atajos.append(b);
+    }
+  }
 
   // Resultado oficial
   const res = estado.resultado;

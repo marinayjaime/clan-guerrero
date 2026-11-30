@@ -277,6 +277,35 @@ h3 { font: 800 1.15rem/1.15 var(--display); }
 @media (prefers-reduced-motion: reduce) { .volteo__dentro { transition: none; } }
 .ganador--grande { font-size: 1.7rem; }
 
+.mapa-busca { position: relative; }
+.mapa-busca input {
+  width: 100%; height: 46px; padding-inline: 14px; border-radius: 8px; border: 1.5px solid var(--linea);
+  background: var(--panel); font-size: 1rem;
+}
+#mapa-sugerencias { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.mapa-sugerencia {
+  width: 100%; min-height: 44px; padding: 8px 12px; text-align: left; border-radius: 8px; border: 1px solid var(--linea);
+  background: var(--hueco); font-weight: 600; cursor: pointer; touch-action: manipulation;
+}
+.mapa-lienzo { position: relative; border: 1px solid var(--linea); border-radius: 8px; overflow: hidden; background: var(--hueco); }
+.mapa-lienzo canvas { display: block; width: 100%; aspect-ratio: 1000 / 780; touch-action: pan-y; cursor: pointer; }
+/* Arriba a la izquierda es mar: ahí los botones no tapan ni Baleares ni Canarias. */
+.mapa-zoom { position: absolute; left: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.mapa-zoom button {
+  width: 42px; height: 42px; border-radius: 8px; border: 1px solid var(--linea); background: var(--panel);
+  font-size: 1.3rem; font-weight: 600; line-height: 1; cursor: pointer; touch-action: manipulation;
+}
+.mapa-leyenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.9rem; }
+.mapa-leyenda li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.mapa-leyenda i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.mapa-leyenda small { color: var(--suave); font-variant-numeric: tabular-nums; }
+.mapa-ficha { gap: 10px; border-top: 1px solid var(--linea); padding-top: 14px; }
+.mapa-votos { display: flex; flex-direction: column; gap: 8px; }
+.mapa-votos li { display: grid; grid-template-columns: minmax(64px, 104px) minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.mapa-votos__quien { font-weight: 600; overflow-wrap: anywhere; font-size: 0.95rem; }
+.mapa-votos__n { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.mapa-votos__n small { color: var(--suave); font-size: 0.8rem; }
+
 .pie { color: var(--suave); font-size: 0.85rem; padding-block: 0 40px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
 .pie a { color: inherit; }
 .org-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
@@ -328,6 +357,33 @@ h3 { font: 800 1.15rem/1.15 var(--display); }
     <ul class="cifras" id="resultado-cifras"></ul>
     <p class="ganador" id="ganador"></p>
     <p class="sub">Escrutinio provisional, con los escaños propios de cada partido (sin sumar a UPN ni a Ara Més). Un fallo por cada escaño de diferencia en Vox, PP, PSOE y Frente Amplio. Gana quien menos falle.</p>
+  </section>
+
+  <section class="panel" id="votos-espana" aria-labelledby="t-votos" hidden>
+    <div>
+      <h2 id="t-votos">Ver votos en España</h2>
+      <p class="sub">El partido más votado en cada municipio. Toca un pueblo en el mapa, o búscalo, para ver sus votos.</p>
+    </div>
+    <button type="button" class="btn btn--oro" id="mapa-abrir">Abrir el mapa</button>
+    <p class="aviso aviso--error" id="mapa-error" role="alert" hidden></p>
+    <div class="pila" id="mapa-caja" hidden>
+      <div class="mapa-busca">
+        <label class="oculto" for="mapa-buscar">Buscar un municipio</label>
+        <input id="mapa-buscar" type="search" placeholder="Busca tu pueblo o ciudad" autocomplete="off" enterkeyhint="search">
+        <ul id="mapa-sugerencias" hidden></ul>
+      </div>
+      <div class="mapa-lienzo">
+        <canvas id="mapa-canvas" role="img" aria-label="Mapa de España con el partido más votado en cada municipio"></canvas>
+        <div class="mapa-zoom">
+          <button type="button" id="mapa-mas" aria-label="Acercar el mapa">+</button>
+          <button type="button" id="mapa-menos" aria-label="Alejar el mapa">−</button>
+          <button type="button" id="mapa-entero" aria-label="Ver España entera">⤢</button>
+        </div>
+      </div>
+      <ul class="mapa-leyenda" id="mapa-leyenda"></ul>
+      <div class="pila mapa-ficha" id="mapa-ficha" aria-live="polite"></div>
+      <p class="sub">Escrutinio provisional al 99,99 %, del Ministerio del Interior. Contornos de los municipios: Instituto Geográfico Nacional. Para acercarte, usa dos dedos o los botones; con el mapa ampliado, un dedo lo mueve.</p>
+    </div>
   </section>
 
   <section class="pila" aria-label="Las porras del clan">
@@ -844,6 +900,7 @@ function pintarClan() {
   // Resultado oficial
   const res = estado.resultado;
   $('resultado').hidden = !res;
+  $('votos-espana').hidden = !res;
   if (res) {
     const ul = $('resultado-cifras');
     ul.replaceChildren();
@@ -1085,6 +1142,32 @@ async function borrarPorra(persona, boton) {
   catch (err) { orgAviso(err.message); $('organizador').scrollIntoView({ behavior: 'smooth' }); }
 }
 window.addEventListener('hashchange', pintarOrganizador);
+
+/* ---------- Ver votos en España: el mapa se descarga solo cuando alguien lo abre ---------- */
+const cargarGuion = (src) => new Promise((ok, mal) => {
+  const s = document.createElement('script');
+  s.src = src; s.onload = ok; s.onerror = () => mal(new Error(src));
+  document.head.append(s);
+});
+$('mapa-abrir').addEventListener('click', async () => {
+  const boton = $('mapa-abrir');
+  boton.disabled = true;
+  boton.textContent = 'Cargando el mapa…';
+  $('mapa-error').hidden = true;
+  try {
+    if (!window.topojson) await cargarGuion('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js');
+    if (!window.abrirMapaVotos) await cargarGuion('mapa/mapa.js');
+    $('mapa-caja').hidden = false;       // el lienzo tiene que estar visible para poder medirlo
+    await window.abrirMapaVotos('mapa/');
+    boton.hidden = true;
+  } catch {
+    $('mapa-caja').hidden = true;
+    boton.disabled = false;
+    boton.textContent = 'Abrir el mapa';
+    $('mapa-error').textContent = 'No se ha podido cargar el mapa. Comprueba la conexión y vuelve a intentarlo.';
+    $('mapa-error').hidden = false;
+  }
+});
 
 /* ---------- Arranque ---------- */
 pintarOrganizador();

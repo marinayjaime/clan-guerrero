@@ -327,7 +327,7 @@ h3 { font: 800 1.15rem/1.15 var(--display); }
     <h2 id="t-resultado">Resultado oficial del Congreso</h2>
     <ul class="cifras" id="resultado-cifras"></ul>
     <p class="ganador" id="ganador"></p>
-    <p class="sub">Escrutinio provisional al 99,99 %. Un fallo por cada escaño de diferencia en Vox, PP, PSOE y Frente Amplio. Gana quien menos falle.</p>
+    <p class="sub">Escrutinio provisional, con los escaños propios de cada partido (sin sumar a UPN ni a Ara Més). Un fallo por cada escaño de diferencia en Vox, PP, PSOE y Frente Amplio. Gana quien menos falle.</p>
   </section>
 
   <section class="pila" aria-label="Las porras del clan">
@@ -446,9 +446,10 @@ const NOMBRES = Object.fromEntries(PARTIDOS.map((p) => [p.id, p.nombre]));
 const ESPECIALES = {};
 const partidosDe = (p) => ESPECIALES[p.slug]?.filas ?? PARTIDOS;
 const enConcurso = (p) => !ESPECIALES[p.slug];
-// Resultado del 29N (escrutinio provisional al 99,99 %, sin el voto exterior): PP 134, PSOE 116, Vox 52 y
-// Frente Amplio 11 (10 propios más 1 de Ara Més-Front Ampli). Solo se usa si no hay resultado publicado en la hoja.
-const RESULTADO_29N = { escanos: { vox: 52, pp: 134, psoe: 116, frente: 11 }, publicado: Date.parse('2026-11-30T08:00:00Z') };
+// Resultado del 29N (escrutinio provisional, sin el voto exterior), con los escaños propios de cada candidatura:
+// PP 132 (los 2 de UPN van aparte), PSOE 116, Vox 52 y Frente Amplio 10 (el de Ara Més-Front Ampli va aparte).
+// Solo se usa si no hay resultado publicado en la hoja.
+const RESULTADO_29N = { escanos: { vox: 52, pp: 132, psoe: 116, frente: 10 }, publicado: Date.parse('2026-11-30T08:00:00Z') };
 
 // Deja las cajas especiales como guardadas, diga lo que diga la hoja.
 function conEspeciales(e) {

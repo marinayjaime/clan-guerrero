@@ -109,6 +109,8 @@ button, input { font: inherit; color: inherit; }
 .cierre { text-align: left; }
 .cierre__cuando { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--banda-suave); }
 .cierre__falta { font: 800 clamp(1.7rem, 6vw, 2.3rem)/1.1 var(--display); color: var(--oro); }
+.cierre__falta--ganador { font-size: clamp(2.6rem, 13vw, 4rem); line-height: 1; margin-top: 2px; }
+.cierre__sub { color: var(--banda-tinta); margin-top: 8px; max-width: 60ch; }
 /* Cuenta atrás al estilo del reloj de iOS: cifras grandes y finas en la tipografía del sistema. */
 .reloj {
   display: flex; align-items: flex-start; gap: 0.08em; margin-top: 2px; color: #ffffff;
@@ -314,7 +316,8 @@ h3 { font: 800 1.15rem/1.15 var(--display); }
         <span class="reloj__sep" aria-hidden="true">:</span>
         <span class="reloj__grupo" aria-hidden="true"><b id="reloj-s">--</b><small>segundos</small></span>
       </div>
-      <p class="cierre__falta" id="ganador-falta" hidden></p>    </div>
+      <p class="cierre__falta" id="ganador-falta" hidden></p>
+      <p class="cierre__sub" id="ganador-sub" hidden></p>    </div>
   </div>
 </header>
 
@@ -324,12 +327,12 @@ h3 { font: 800 1.15rem/1.15 var(--display); }
     <h2 id="t-resultado">Resultado oficial del Congreso</h2>
     <ul class="cifras" id="resultado-cifras"></ul>
     <p class="ganador" id="ganador"></p>
-    <p class="sub">Un fallo por cada escaño de diferencia en Vox, PP, PSOE y Frente Amplio. Gana quien menos falle.</p>
+    <p class="sub">Escrutinio provisional al 99,99 %. Un fallo por cada escaño de diferencia en Vox, PP, PSOE y Frente Amplio. Gana quien menos falle.</p>
   </section>
 
   <section class="pila" aria-label="Las porras del clan">
     <p class="sub" id="recuento">Cargando…</p>
-    <p class="sub">Toca tu nombre para ir a tu caja y reparte escaños entre Vox, PP, PSOE y Frente Amplio (hay 350 en total). Al guardar, tu porra queda cerrada y nadie puede cambiarla, tú tampoco.</p>
+    <p class="sub" id="instrucciones">Toca tu nombre para ir a tu caja y reparte escaños entre Vox, PP, PSOE y Frente Amplio (hay 350 en total). Al guardar, tu porra queda cerrada y nadie puede cambiarla, tú tampoco.</p>
     <nav class="atajos" id="atajos" aria-label="Ir a la caja de cada miembro"></nav>
     <p class="aviso aviso--error" id="sin-conexion" hidden></p>
     <ol class="personas" id="personas"><li class="persona"><span class="persona__meta">Cargando las cajas del clan…</span></li></ol>
@@ -443,8 +446,13 @@ const NOMBRES = Object.fromEntries(PARTIDOS.map((p) => [p.id, p.nombre]));
 const ESPECIALES = {};
 const partidosDe = (p) => ESPECIALES[p.slug]?.filas ?? PARTIDOS;
 const enConcurso = (p) => !ESPECIALES[p.slug];
+// Resultado del 29N (escrutinio provisional al 99,99 %, sin el voto exterior): PP 134, PSOE 116, Vox 52 y
+// Frente Amplio 11 (10 propios más 1 de Ara Més-Front Ampli). Solo se usa si no hay resultado publicado en la hoja.
+const RESULTADO_29N = { escanos: { vox: 52, pp: 134, psoe: 116, frente: 11 }, publicado: Date.parse('2026-11-30T08:00:00Z') };
+
 // Deja las cajas especiales como guardadas, diga lo que diga la hoja.
 function conEspeciales(e) {
+  if (!e.resultado) e.resultado = RESULTADO_29N;
   for (const p of e.personas) {
     const esp = ESPECIALES[p.slug];
     if (esp) p.porra = { escanos: Object.fromEntries(IDS.map((id) => [id, 0])), creada: esp.creada };
@@ -559,9 +567,24 @@ function pintarCierre() {
   $('volteo').hidden = !!estado?.resultado;
   $('ganador-final').hidden = !estado?.resultado;
   $('ganador-nota').hidden = !!estado?.resultado;
+  $('ganador-falta').classList.toggle('cierre__falta--ganador', !!estado?.resultado);
+  $('ganador-sub').hidden = !estado?.resultado;
   if (estado?.resultado) {
-    $('ganador-cuando').textContent = 'Escrutinio publicado';
-    $('ganador-falta').textContent = 'Ya hay ganador';
+    // Arriba del todo: quién gana la porra, es decir, quién se ha acercado más al resultado.
+    const { orden, ganadores } = clasificar();
+    const fallos = (n) => (n === 1 ? '1 escaño' : `${n} escaños`);
+    if (ganadores.length) {
+      const segundos = orden.filter((f) => f.puesto && f.puesto > 1 && f.fallos === orden.find((x) => x.puesto > 1)?.fallos);
+      $('ganador-cuando').textContent = ganadores.length > 1 ? 'Ganan la porra' : 'Gana la porra';
+      $('ganador-falta').textContent = juntar(ganadores.map((x) => x.p.nombre));
+      $('ganador-sub').textContent =
+        `${ganadores.length > 1 ? 'Son quienes más se han acercado' : 'Es quien más se ha acercado'} al resultado: solo ${fallos(ganadores[0].fallos)} de diferencia entre los cuatro partidos.` +
+        (segundos.length ? ` Después, ${juntar(segundos.map((x) => x.p.nombre))}, a ${fallos(segundos[0].fallos)}.` : '');
+    } else {
+      $('ganador-cuando').textContent = 'Escrutinio publicado';
+      $('ganador-falta').textContent = 'Nadie llegó a apostar';
+      $('ganador-sub').textContent = '';
+    }
   } else if (faltaGanador <= 0) {
     $('ganador-cuando').textContent = 'Pasadas las 22:00 del domingo';
     $('ganador-falta').textContent = 'Ganador en cualquier momento';
@@ -777,6 +800,7 @@ function pintarClan() {
   const { orden, ganadores } = clasificar();
   const hechas = estado.personas.filter((p) => p.porra).length;
   $('recuento').textContent = `${hechas} de ${estado.personas.length} han apostado`;
+  if (cerrada()) $('instrucciones').textContent = 'La porra está cerrada. Toca un nombre para ir a su caja y pulsa «Ver voto» para ver lo que apostó.';
 
   const ol = $('personas');
   for (const fila of orden) {
